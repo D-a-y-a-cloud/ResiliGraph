@@ -1,0 +1,18 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {CITY,PRESETS,simulate,compareRepairs,recoveryPlan,criticalNodes,validate} from '../web/model.js';
+test('healthy baseline is full service',()=>assert.equal(simulate(CITY,[]).metrics.capacity,1));
+test('grid outage preserves tower with backup',()=>{const r=simulate(CITY,['grid']);assert.equal(r.health.tower,1);assert.equal(r.health.plant,0.5);assert.equal(r.health.hospital,0.5);assert.equal(r.health.grid,0);});
+test('dual power failure propagates to clinic and hospital',()=>{const r=simulate(CITY,['grid','backup']);assert.equal(r.health.clinic,0);assert.equal(r.health.hospital,0);assert.ok(r.frames.length>2);});
+test('road redundancy provides alternate route',()=>assert.equal(simulate(CITY,['bridge']).health.dispatch,1));
+test('direct outage overrides other available services',()=>assert.equal(simulate(CITY,['plant']).health.plant,0));
+test('direct versus indirect counts reconcile',()=>{for(const p of PRESETS){const r=simulate(CITY,p.outages);assert.equal(r.metrics.direct+r.metrics.indirect,r.metrics.affected);assert.equal(r.metrics.operational+r.metrics.offline+r.metrics.degraded,CITY.length);}});
+test('repair candidates are sorted and gains calculated',()=>{const p=PRESETS[0];const r=compareRepairs(CITY,p.outages);assert.equal(r.length,3);assert.ok(r[0].score>=r[1].score);for(const item of r)assert.ok(item.gain>=0);});
+test('equal-budget comparison respects budget and never reduces service',()=>{for(const p of PRESETS){for(const s of ['greedy','baseline']){const r=recoveryPlan(CITY,p.outages,p.budget,s);assert.ok(r.used<=p.budget);assert.ok(r.end>=r.start);assert.equal(new Set(r.steps.map(x=>x.id)).size,r.steps.length);}}});
+test('zero budget and empty scenarios are safe',()=>{assert.equal(recoveryPlan(CITY,['grid'],0).steps.length,0);assert.equal(recoveryPlan(CITY,[],8).end,1);});
+test('invalid and duplicate outage ids ignored',()=>assert.deepEqual(simulate(CITY,['grid','grid','invalid']).direct,['grid']));
+test('cycles terminate and reflect an external disruption',()=>{const frag=(id,p)=>({id,name:id,sector:'Power',weight:1,effort:1,deps:[{label:'power',providers:[{id:p,cap:1}]}]});const nodes=[frag('a','b'),frag('b','a')];assert.equal(simulate(nodes,[]).health.a,1);assert.equal(simulate(nodes,['a']).health.b,0);});
+test('invalid references rejected',()=>assert.throws(()=>validate([{id:'a',weight:1,effort:1,deps:[{providers:[{id:'missing',cap:1}]}]}])));
+test('criticality is measured by isolated hypothetical loss',()=>{const r=criticalNodes(CITY);assert.equal(r.length,CITY.length);assert.ok(r[0].loss>=r.at(-1).loss);});
+test('deterministic across repeated runs',()=>assert.deepEqual(simulate(CITY,PRESETS[0].outages),simulate(CITY,PRESETS[0].outages)));
+test('restoring all affordable direct damage returns full service',()=>{const r=recoveryPlan(CITY,PRESETS[0].outages,20);assert.equal(r.end,1);});

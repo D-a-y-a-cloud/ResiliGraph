@@ -1,0 +1,49 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> resiligraph@6.0.0 test
+> node build.mjs && node --test tests/*.test.js && python3 -m unittest discover -s tests
+
+✔ probability endpoints and paired protection effect (43.727049ms)
+✔ Worker validates input, streams trials, saves per workspace and generates PDF (106.778748ms)
+✔ overview contains all 15 interactive facilities and a replay control (15.792874ms)
+✔ every navigation destination renders (38.200714ms)
+✔ switch between network and map with the current simulation (3.919866ms)
+✔ overview node opens detail and supports direct restoration (2.452595ms)
+✔ preset reload, plan application and reset (4.7261ms)
+✔ challenge hides answers, compares a personal plan and supports undo (14.468449ms)
+✔ all facility labels fit in portrait and landscape after resize (21.962658ms)
+✔ all three camera positions keep 15 labeled facilities inside both layouts (84.094468ms)
+✔ 3D replay updates indirect outages and retains directly damaged sites (21.7047ms)
+✔ healthy baseline is full service (2.984807ms)
+✔ grid outage preserves tower with backup (0.750651ms)
+✔ dual power failure propagates to clinic and hospital (0.526974ms)
+✔ road redundancy provides alternate route (0.790431ms)
+✔ direct outage overrides other available services (1.130774ms)
+✔ direct versus indirect counts reconcile (4.476054ms)
+✔ repair candidates are sorted and gains calculated (7.262035ms)
+✔ equal-budget comparison respects budget and never reduces service (105.292113ms)
+✔ zero budget and empty scenarios are safe (0.414675ms)
+✔ invalid and duplicate outage ids ignored (1.958371ms)
+✔ cycles terminate and reflect an external disruption (0.441666ms)
+✔ invalid references rejected (0.362016ms)
+✔ criticality is measured by isolated hypothetical loss (4.027578ms)
+✔ deterministic across repeated runs (3.408786ms)
+✔ restoring all affordable direct damage returns full service (1.000638ms)
+✔ exact search agrees with independent enumeration through the original simulator (402.933659ms)
+✔ both methods spend four effort units in the challenge (1.120772ms)
+✔ full city, zero budget and invalid duplicate outages (9.371018ms)
+ℹ tests 29
+ℹ suites 0
+ℹ pass 29
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4172.441087
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.728s
+
+OK
