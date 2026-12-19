@@ -1,6 +1,8 @@
 # ResiliGraph
 **HACKDAY 2.0 — DIS04: Smart Disaster Infrastructure Dependency Analyzer**
 
+ResiliGraph lets emergency planners and campus safety teams rehearse infrastructure failures in a fictional 3D city. It traces how outages spread across 15 facilities in six sectors, explains why backups succeed or fail and compares repairs within a fixed budget. In the four-unit challenge, repairing the substation alone restores 91.8% of weighted service. The greedy plan restores 56.7% for the same effort. This 35.1 percentage point gain applies to the simulated challenge. The tool is intended for training and requires field validation before operational use.
+
 ResiliGraph is a working, browser-based disaster infrastructure simulation that demonstrates how direct failures can cascade through power, water, communication, transport, healthcare and emergency-service dependencies. It compares recovery strategies under a common synthetic effort budget.
 
 **Simulation only:** all 15 facilities, weights, locations, recovery costs and disaster scenarios are fictional. This is not an operational emergency guidance, forecasting, or real-city vulnerability product. No population, actual service volume, real infrastructure coordinates, or live outage data are used.
