@@ -1,0 +1,1095 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f7f8f4"><meta name="description" content="ResiliGraph models cascading infrastructure disruptions and compares recovery strategies using synthetic scenarios."><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 40 40%27%3E%3Crect width=%2740%27 height=%2740%27 rx=%2710%27 fill=%27%23204be1%27/%3E%3Cpath d=%27M20 6 33 13v14l-13 7-13-7V13zM20 6v14m-13-7 13 7 13-7M20 20v14%27 fill=%27none%27 stroke=%27%23ffffff%27 stroke-width=%272%27/%3E%3C/svg%3E"><title>ResiliGraph — Disaster Infrastructure Simulator</title><style>:root{--bg:#eef0f3;--side:#eff1f4;--panel:#e7eaee;--panel2:#e3e6ea;--stroke:#d6dade;--text:#122436;--sub:#2d3c4c;--dim:#48586a;--teal:#1aa28a;--green:#209f7a;--amber:#8a5d0b;--red:#6f090f;--blue:#093369;--shadow:0 10px 40px #0002;--radius:16px;--font:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);font-size:16px;line-height:1.5}button,select,input{font:inherit}button,a,select,input{outline-offset:4px}button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--teal)}button{cursor:pointer}button:disabled{opacity:.43;cursor:not-allowed}a{color:inherit;text-decoration:none}h1,h2,h3,p{margin:0}h1{font-size:clamp(27px,3vw,39px);line-height:1.14;letter-spacing:-1.1px;font-weight:730}h2{font-size:20px;line-height:1.3;letter-spacing:-.35px}h3{font-size:16px;line-height:1.3}p{color:var(--sub)}small,.small{font-size:13px;color:var(--sub)}strong{font-weight:650}.shell{display:flex;min-height:100vh}.sidebar{width:235px;position:sticky;top:0;height:100vh;background:var(--side);border-right:1px solid var(--stroke);display:flex;flex-direction:column;padding:25px 16px 18px;flex-shrink:0}.brand{display:flex;align-items:center;gap:11px;margin:0 4px 38px}.brand-mark{width:40px;height:40px;display:grid;place-items:center;color:var(--teal);background:#e4eaeb;border:1px solid #d1dcdb;border-radius:12px;flex-shrink:0}.brand-mark svg{width:32px;height:32px}.brand b{font-size:20px;letter-spacing:-.65px;display:block;line-height:1.2}.brand small{font-size:11px;color:var(--dim);white-space:nowrap}.nav-label{font-size:12px;color:var(--dim);text-transform:uppercase;letter-spacing:1.1px;margin:0 11px 10px}.nav-link{display:flex;align-items:center;gap:12px;border-radius:10px;padding:12px 11px;color:var(--sub);margin:3px 0;font-size:14px;font-weight:550;border:1px solid transparent}.nav-link svg{width:19px;height:19px;flex-shrink:0}.nav-link:hover{background:#e4e7eb;color:var(--text)}.nav-link.active{background:#e1e8e9;color:var(--teal);border-color:#d6e0e0}.side-bottom{margin-top:auto;display:flex;gap:10px;padding:13px 10px;background:#e8ebee;border-radius:12px;align-items:center;font-size:13px}.side-bottom p{font-size:12px;color:var(--dim)}.sim-dot,.safety-label span{width:8px;height:8px;border-radius:50%;background:var(--teal);flex-shrink:0}.side-foot{font-size:12px;color:var(--dim);padding:15px 10px 0}.workspace{min-width:0;flex:1}.topbar{min-height:67px;border-bottom:1px solid var(--stroke);padding:0 30px;display:flex;justify-content:space-between;gap:10px;align-items:center;background:#eaedf0;position:sticky;top:0;z-index:3;font-size:14px}.crumb{color:var(--dim)}.header-right{display:flex;align-items:center;gap:14px}.safety-label{font-size:12px;letter-spacing:.6px;display:flex;align-items:center;gap:7px;font-weight:650;color:var(--teal)}.ghost,.secondary,.primary,.danger{min-height:40px;border:1px solid var(--stroke);border-radius:9px;padding:9px 14px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:650;font-size:14px;color:var(--text);background:#e0e4e8;transition:background .14s}.primary{background:var(--teal);color:#edf3f2;border-color:var(--teal)}.primary:hover{background:#0a7d68}.secondary:hover,.ghost:hover{background:#d4dadf}.ghost{background:transparent}.danger{background:#e6e0e2;color:#4f060b;border-color:#d1c8ca}.icon-btn{min-height:32px;width:32px;padding:0;border-radius:9px;color:var(--sub)}.btn-group{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.primary svg,.secondary svg,.ghost svg{width:17px;height:17px}.page{max-width:1510px;margin:0 auto;padding:28px 30px 18px}.page-head{display:flex;justify-content:space-between;gap:22px;align-items:start;margin-bottom:23px}.page-head p{margin-top:9px;max-width:720px;font-size:15px}.eyebrow{font-size:12px;font-weight:700;letter-spacing:1.35px;text-transform:uppercase;color:var(--teal);margin-bottom:7px}.panel,.stat{background:var(--panel);border:1px solid var(--stroke);border-radius:var(--radius);box-shadow:var(--shadow);min-width:0}.panel{padding:20px}.stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:18px}.stat{padding:17px}.stat-top{display:flex;align-items:center;justify-content:space-between;gap:6px;color:var(--sub);font-size:13px;font-weight:600}.stat-icon{height:32px;width:32px;border-radius:9px;background:#dce0e5;display:grid;place-items:center;color:var(--blue);flex-shrink:0}.stat-icon svg{width:17px;height:17px}.stat-value{font-size:32px;font-weight:750;letter-spacing:-1.2px;line-height:1.2;margin:12px 0 3px;font-variant-numeric:tabular-nums}.stat small{font-size:12px;display:block;line-height:1.35}.red{color:var(--red)}.amber{color:var(--amber)}.green{color:var(--green)}.teal{color:var(--teal)}.workspace-grid{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(280px,1fr);gap:17px;align-items:stretch}.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:17px;margin-top:17px}.panel-title{display:flex;align-items:start;justify-content:space-between;gap:14px;margin-bottom:15px}.panel-title p{font-size:13px;margin-top:4px}.tag{display:inline-flex;align-items:center;font-size:12px;font-weight:650;line-height:1.3;padding:5px 8px;border-radius:7px;border:1px solid #d4dbda;background:#e2e9e9;color:#0e745e;white-space:nowrap}.tag.offline{color:#53070b;border-color:#d1c8ca;background:#e4dfe1}.tag.degraded{color:#624008;border-color:#d4d0c9;background:#e7e4e2}.tag.operational{color:#197a58;border-color:#d1dad8;background:#e4ebe9}.graph-wrap{overflow:auto;border-radius:11px;border:1px solid #d2d6db;background:radial-gradient(#d4d9dd 1px,transparent 1px) #ebeef1;background-size:18px 18px;margin:6px 0 12px}.graph-wrap svg{display:block;width:100%;min-width:650px;height:auto;min-height:320px}.node{cursor:pointer}.node rect{transition:fill .15s,stroke .15s}.node:hover rect{stroke:#fff;stroke-width:2.5}.node:focus{outline:none}.node:focus rect{stroke:white;stroke-width:3}.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--sub);align-items:center}.legend span{display:inline-flex;align-items:center;gap:6px}.dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex-shrink:0}.operational-dot{background:var(--green)}.degraded-dot{background:var(--amber)}.offline-dot{background:var(--red)}.control-field{margin:14px 0}.control-field label{display:block;font-size:13px;font-weight:650;color:var(--sub);margin-bottom:6px}.control-field select,.control-field input[type=text],.search{width:100%;background:#ebeef1;border:1px solid #cfd3d7;border-radius:9px;color:var(--text);padding:10px;min-height:42px;font-size:15px}.control-field input[type=range]{width:100%;accent-color:var(--teal)}.control-field select{appearance:auto}.scenario-info{font-size:13px;line-height:1.45;margin:8px 0 12px}.list-scroll{max-height:240px;overflow:auto;scrollbar-width:thin;scrollbar-color:#c6cbcf transparent}.check-list{display:grid;gap:4px}.check-row{display:flex;align-items:center;gap:9px;padding:7px 5px;font-size:14px;color:var(--sub);border-radius:7px}.check-row:hover{background:var(--panel2)}input[type=checkbox]{accent-color:var(--teal);width:17px;height:17px;flex:none}.check-row .sector{font-size:11px;color:var(--dim);margin-left:auto}.full{width:100%}.hr{height:1px;background:var(--stroke);margin:14px 0}.mini-bar{height:7px;border-radius:8px;background:#dadee2;overflow:hidden}.mini-bar>span{display:block;height:100%;border-radius:8px;transition:width .2s}.sector-row{display:grid;grid-template-columns:145px 1fr 43px;gap:9px;align-items:center;margin:12px 0;font-size:13px}.sector-label{display:flex;align-items:center;gap:7px;min-width:0}.sector-label .dot{width:8px;height:8px}.sector-row b{text-align:right;font-variant-numeric:tabular-nums}.repair-row{display:flex;align-items:center;gap:11px;padding:13px 0;border-bottom:1px solid var(--stroke)}.repair-row:last-child{border:0}.rank{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:#d9dee2;color:var(--teal);font-weight:700;flex:none}.repair-copy{flex:1;min-width:0}.repair-copy strong{display:block;font-size:14px}.repair-copy small{font-size:12px;white-space:normal}.repair-gain{color:var(--teal);font-weight:700;white-space:nowrap;font-size:14px}.callout{padding:12px 14px;border-radius:10px;border:1px solid #d0d7d8;background:#e3eaeb;font-size:13px;color:#133d38;margin:12px 0}.callout strong{color:var(--teal)}.empty{padding:24px 10px;text-align:center;color:var(--sub);font-size:14px}.three-col{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:18px}.facility{padding:16px;border:1px solid var(--stroke);background:var(--panel);border-radius:12px;text-align:left;color:var(--text)}.facility:hover{border-color:var(--teal)}.facility-top{display:flex;align-items:center;justify-content:space-between;gap:8px}.facility p{font-size:13px;margin:6px 0}.facility .small{font-size:12px}.pill-group{display:flex;gap:6px;flex-wrap:wrap}.pill{border:1px solid var(--stroke);background:#e3e7eb;border-radius:7px;color:var(--sub);padding:7px 11px;font-size:13px;font-weight:600}.pill.active{background:#dbe4e2;color:var(--teal);border-color:#c7d1cf}.inspector .big-health{font-size:37px;font-weight:750;letter-spacing:-1px;margin:8px 0}.reason{border-top:1px solid var(--stroke);padding:12px 0}.reason:first-of-type{border-top:0}.reason-title{display:flex;justify-content:space-between;gap:10px;font-weight:650;font-size:14px}.reason p{font-size:13px;margin-top:5px}.details-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}.detail{padding:10px;border:1px solid var(--stroke);border-radius:9px;background:#eaecf0}.detail strong{display:block}.detail small{font-size:11px}.timeline{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.timeline button{min-width:35px;border:1px solid var(--stroke);border-radius:8px;padding:7px 9px;color:var(--sub);background:#dfe3e7;font-size:13px}.timeline button.active{background:#dee8e6;color:var(--teal);border-color:#c0cdca}.compare{padding:20px;margin-bottom:17px}.compare-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}.compare-card{padding:16px;background:#eaedf0;border:1px solid var(--stroke);border-radius:12px}.compare-card.highlight{border-color:#baccc8;background:#e8eeee}.compare-card h3{font-size:15px}.compare-card .value{font-size:37px;font-weight:760;letter-spacing:-1px;margin:7px 0}.step-list{display:grid;gap:10px;margin:12px 0}.step{border:1px solid var(--stroke);padding:12px;border-radius:10px;display:flex;gap:12px;align-items:flex-start;background:#e8ebef}.step strong{font-size:14px}.step p{font-size:13px;margin:3px 0}.scenario-card{background:var(--panel);border:1px solid var(--stroke);padding:18px;border-radius:14px;display:flex;flex-direction:column;gap:8px}.scenario-card .primary,.scenario-card .secondary{margin-top:auto}.scenario-card p{font-size:14px;min-height:62px}.scenario-card.current{border-color:var(--teal)}.scenario-card .btn-group{margin-top:auto}.scenario-card .btn-group button{flex:1}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;text-align:left;font-size:14px}th{color:var(--dim);font-size:12px;font-weight:650;text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--stroke);padding:11px 10px;white-space:nowrap}td{padding:12px 10px;border-bottom:1px solid #d8dce0}tbody tr:hover{background:#e1e5e9}td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}td button{font-size:13px}.muted{color:var(--sub)}.nowrap{white-space:nowrap}.section-gap{margin-top:17px}.two-line{display:flex;justify-content:space-between;gap:10px;align-items:center}.map-key{font-size:13px;color:var(--sub)}.filter-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px}.filter-row .search{width:min(100%,290px);min-height:38px;padding:7px 10px}.section-note{font-size:13px;margin-top:12px}.model-points{list-style:none;padding:0;margin:12px 0;display:grid;gap:8px}.model-points li{border-left:3px solid #c9d5d4;background:#e7eded;padding:9px 11px;font-size:14px}footer{font-size:12px;color:var(--dim);padding:14px 30px 24px;text-align:center}.toast{position:fixed;bottom:25px;right:25px;z-index:10;display:none;padding:13px 19px;max-width:320px;border-radius:10px;background:#dfe8e7;border:1px solid #c3d0ce;color:#054232;box-shadow:0 12px 28px #0004;font-size:14px}.toast.visible{display:block}dialog{background:var(--panel);color:var(--text);border:1px solid var(--stroke);border-radius:16px;padding:24px;width:min(94vw,600px);box-shadow:0 20px 60px #0007}dialog::backdrop{background:#f8f9fabb}dialog p{margin:10px 0;font-size:14px}dialog h2{margin:0 0 8px}.dialog-close{float:right}.print-only{display:none}.nav-mobile{display:none}
+@media(max-width:1100px){.sidebar{width:200px;padding:22px 12px}.page{padding:24px 20px}.topbar{padding:0 20px}.workspace-grid{grid-template-columns:1fr}.controls-panel .list-scroll{max-height:180px}.controls-panel .check-list{grid-template-columns:1fr 1fr}.graph-wrap svg{min-width:650px}.stat-grid{grid-template-columns:repeat(2,1fr)}.three-col{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:700px){.shell{display:block}.sidebar{position:relative;top:auto;height:auto;width:100%;padding:13px 12px 7px;border-right:0;border-bottom:1px solid var(--stroke)}.brand{margin:0 3px 12px}.brand-mark{width:34px;height:34px}.brand-mark svg{width:28px;height:28px}.brand b{font-size:18px}.brand small{font-size:11px}.nav-label,.side-bottom,.side-foot{display:none}#nav{display:flex;overflow-x:auto;gap:5px;padding-bottom:3px;scrollbar-width:thin}.nav-link{white-space:nowrap;margin:0;padding:8px 10px;font-size:12px;gap:6px}.nav-link svg{width:15px;height:15px}.topbar{position:static;min-height:50px;padding:0 13px}.safety-label{font-size:10px}.crumb{display:none}.header-right{gap:8px}.page{padding:18px 12px}.page-head{display:block;margin-bottom:17px}.page-head .btn-group{margin-top:13px}.page-head p{font-size:14px}.stat-grid{gap:9px;margin-bottom:12px}.stat{padding:13px;min-height:115px}.stat-top{font-size:12px}.stat-icon{display:none}.stat-value{font-size:27px}.panel{padding:14px;border-radius:12px}.panel-title{flex-wrap:wrap;gap:8px;margin-bottom:11px}.split,.compare-grid{grid-template-columns:1fr;gap:12px}.workspace-grid{gap:12px}.three-col{grid-template-columns:1fr;gap:10px}.graph-wrap svg{min-width:650px}.graph-wrap{max-width:100%}.sector-row{grid-template-columns:105px 1fr 37px;font-size:12px;gap:7px}.controls-panel .check-list{grid-template-columns:1fr}.scenario-card p{min-height:auto}footer{padding:12px;font-size:11px}.header-right .icon-btn{width:29px;min-height:29px}.toast{bottom:12px;right:12px;left:12px;max-width:none}.page-head h1{font-size:28px}.compare-card .value{font-size:30px}.graph-mobile-note{display:block}}
+@media print{body{background:white;color:#e4e7eb}.sidebar,.topbar,button,.filter-row,footer,.control-field,.no-print{display:none!important}.shell,.workspace{display:block}.page{padding:0}.panel,.stat,.compare-card,.detail,.step{background:white!important;border:1px solid #374148;box-shadow:none;break-inside:avoid;color:#e4e7eb}.panel p,.panel small,p,.small,.muted,td,th{color:#d1d5d8!important}.print-only{display:block}.print-only p{color:#d1d5d8}.page-head{color:#e4e7eb}.tag{border-color:#555;background:#fff!important;color:#333!important}.stat-grid,.split{display:grid;grid-template-columns:1fr 1fr}.graph-wrap{overflow:hidden}.footer{display:block}}
+@media(min-width:1101px){.workspace-grid{grid-template-columns:minmax(0,2.05fr) minmax(270px,1fr)}.graph-wrap svg{min-width:0;min-height:0}}
+@media(max-width:700px){.graph-wrap::after{content:"Scroll horizontally to explore the network";display:block;position:sticky;left:0;padding:6px 9px;color:var(--sub);font-size:12px;background:#ebeef1}}
+
+/* Atlas workspace */
+:root{--bg:#f3f4f7;--side:#eff1f4;--panel:#eaedf0;--stroke:#dadee3;--sub:#303e50;--text:#0d223b;--teal:#149079;--red:#660811;--amber:#7b4c0a;--shadow:0 6px 14px #0001;--radius:15px}
+body{background:radial-gradient(ellipse at 30% 0,#e3e7eb55,transparent 58%),var(--bg);letter-spacing:-.01em}
+.shell{display:block}.sidebar{height:auto;width:100%;padding:0 max(3vw,calc((100vw - 1530px)/2));display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:18px;background:#eff1f4fa;border:0;border-bottom:1px solid var(--stroke);z-index:5;position:relative}
+.brand{margin:0;gap:10px}.brand small{display:none}.brand b{font-size:22px}.brand-mark{border:0;background:transparent;width:34px}.brand-mark svg{width:36px;height:36px}
+#nav{display:flex;gap:clamp(4px,1vw,22px);padding:0}
+.nav-link,.nav-link.active{margin:0;padding:25px 6px 23px;border:0;border-radius:0;position:relative;gap:8px;font-size:14px;white-space:nowrap;background:transparent}
+.nav-link.active:after{content:"";position:absolute;bottom:-1px;height:3px;background:var(--teal);width:100%;left:0;border-radius:8px;box-shadow:0 -6px 14px #0d9b873d}
+.nav-link svg{width:17px;height:17px}
+.header-right{gap:12px}.safety-label{font-size:13px;font-weight:550;letter-spacing:0;padding:4px 10px;border-radius:20px;border:1px solid #dce4e2;background:#e8efee}.safety-label span{width:6px;height:6px}
+.icon-btn{border-radius:50%;color:var(--sub)}
+.page{padding:32px 3vw 20px;max-width:1630px}
+h1{font-size:clamp(29px,2.5vw,39px);letter-spacing:-1.25px}
+.page-head{align-items:center;margin-bottom:24px}.page-head p{margin-top:6px;font-size:16px}
+.page-head .btn-group{flex-shrink:0}.primary{background:var(--teal);box-shadow:0 3px 14px #2bb3931a}.ghost{border-color:#d2d5da}
+.stat-grid{gap:16px}.stat{position:relative;overflow:hidden;padding:18px 20px;background:linear-gradient(110deg,#e8ebef,#ebedf1)}
+.stat-top{font-size:14px;color:#1a2536;font-weight:500}
+.stat-value{font-size:clamp(30px,2.45vw,40px);margin:7px 0 5px;font-weight:650;letter-spacing:-1.3px}
+.stat-value em{font-size:19px;color:#384a5f;font-style:normal;font-weight:500}
+.stat small{font-size:13px}.purple{color:#1e064f}
+.stat-icon,.gauge{position:absolute;right:18px;top:18px;width:39px;height:39px;background:color-mix(in srgb,currentColor 9%,transparent);color:inherit;border-radius:12px;display:grid;place-items:center}
+.stat-icon svg{width:21px;height:21px}
+.gauge{width:55px;height:55px;background:conic-gradient(currentColor var(--fill),#dadde1 0);border-radius:100%;top:32px}
+.gauge:before{content:"";position:absolute;inset:5px;background:#eaedf0;border-radius:100%}.gauge svg{width:24px;height:24px;position:relative}
+.home{grid-template-columns:minmax(0,1fr) clamp(320px,26vw,405px);gap:18px}
+.map-panel{padding:0;display:flex;flex-direction:column;overflow:hidden}
+.map-top{display:flex;justify-content:space-between;align-items:center;padding:15px 20px;gap:10px;flex-wrap:wrap}
+.switch{display:flex;gap:2px;background:#f0f2f5;border:1px solid var(--stroke);border-radius:10px;padding:3px}
+.switch button{display:flex;align-items:center;gap:7px;background:none;color:var(--sub);border:0;padding:7px 12px;border-radius:7px;font-size:14px;font-weight:600}
+.switch button.active{background:#dbe0e4;color:var(--teal);box-shadow:0 1px 4px #f7f8fa55}
+.switch svg{width:17px;height:17px}
+.map-body{position:relative;background:#edeff2;flex:1;display:flex;flex-direction:column}
+.city-scroll{overflow:auto;scrollbar-width:thin;scrollbar-color:#ced2d7 #edeff2;max-height:590px;border-block:1px solid var(--stroke);background:#eaedf0}
+.map-body .city-scroll{position:absolute;inset:0;max-height:none;display:grid;grid-template-columns:minmax(0,1fr);align-items:safe center}
+.city-scroll svg{display:block;height:auto;min-width:760px}
+.map-body{min-height:clamp(413px,33vw,552px)}
+.pin{cursor:pointer;outline:none}
+.pin .rim{transition:stroke-width .18s,fill .18s}
+.pin:hover .rim,.pin:focus-visible .rim{stroke:#fff;stroke-width:3px;fill:#d3dadf}
+.halo{opacity:.65;stroke-width:1.5;animation:signal 2.4s ease-in-out infinite}
+.flow{animation:traffic 4s linear infinite}
+@keyframes signal{50%{opacity:.24;stroke-width:4}}
+@keyframes traffic{to{stroke-dashoffset:-44}}
+.zoom{position:absolute;bottom:12px;right:14px;display:grid;gap:3px}
+.zoom button{background:#eceff2ee;width:34px;min-height:34px;font-size:21px;padding:0;line-height:1}
+.map-panel .legend{padding:12px 20px;color:#1f2a37;font-size:13px;gap:18px}
+.ring-key{width:12px;height:12px;border:1px solid var(--red);outline:1px solid #66081177;outline-offset:2px;border-radius:100%}
+.playbar{display:flex;align-items:center;gap:18px;border-top:1px solid var(--stroke);padding:12px 20px}
+.playbar>span{color:var(--sub);font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.playbar .ghost{padding:6px 12px;min-height:34px;color:var(--teal);border-color:#d7e0df;background:#e8eeef}
+.track{flex:1;display:flex;align-items:center;justify-content:space-between;background:linear-gradient(#d0d4d8,#d0d4d8) center/100% 3px no-repeat}
+.track button{width:24px;height:32px;border:none;display:grid;place-items:center;background:none;padding:0}
+.track button:before{content:"";width:10px;height:10px;border-radius:50%;background:#61789a;box-shadow:0 0 0 4px var(--panel)}
+.track .passed:before{background:var(--teal)}.track .now:before{box-shadow:0 0 0 4px #d8e2e1,0 0 0 6px var(--panel)}
+.map-body .graph-wrap{margin:0;border-radius:0}
+.controls-panel{display:flex;flex-direction:column;min-width:0}.controls-panel .panel-title{align-items:center;margin-bottom:5px}
+.controls-panel .panel-title .ghost{color:var(--sub);border:0;padding:4px;min-height:28px;font-weight:500}
+.controls-panel .hr{margin:12px 0}.controls-panel .control-field{margin:11px 0 0}
+.controls-panel .scenario-info{font-size:14px;min-height:42px;margin-bottom:0}
+.control-field select{appearance:none;background:#eff1f4;padding:11px 34px 11px 14px;border-radius:9px;font-weight:600;border-color:#cdd2d7}
+.control-field:has(select){position:relative}
+.control-field:has(select):after{content:"";position:absolute;width:7px;height:7px;border:solid #243647;border-width:0 2px 2px 0;transform:rotate(45deg);right:17px;top:43px;pointer-events:none}
+.check-list{margin-top:9px;gap:2px;max-height:205px}
+.check-row{font-size:14px;padding:7px 5px;line-height:1.35}
+.check-row:has(:checked){color:#161f31;background:#e0e3e8}.check-row .sector{font-size:12px}
+.controls-panel .primary{margin-top:auto;min-height:44px}.controls-panel .section-note{font-size:13px}
+.controls-panel .ghost.full{min-height:36px}
+.panel-title p,.reason p,.scenario-card p,.section-note{font-size:14px}
+dialog{max-height:90dvh;overflow:auto}dialog .inspector{border:0;box-shadow:none;padding:0}dialog .dialog-close{position:relative;z-index:1}
+@media(min-width:1101px) and (max-width:1280px){.nav-link svg{display:none}.stat-icon{top:46px}.gauge{top:46px;width:40px;height:40px}.stat{padding:16px}.map-body .city-scroll svg{min-width:0}}
+@media(min-width:1281px){.map-body .city-scroll svg{min-width:0}}
+@media(max-width:1100px){.sidebar{flex-wrap:wrap;padding:14px 3vw 0;gap:7px}.header-right{order:1}.brand{order:0}#nav{order:2;width:100%;overflow-x:auto;justify-content:space-between}.nav-link,.nav-link.active{padding:12px 6px 14px}.home{grid-template-columns:1fr}.map-body{min-height:clamp(412px,50vw,550px)}.stat-grid{gap:10px}.stat{padding:14px 17px}.stat-icon,.gauge{top:30px}.controls-panel .list-scroll{max-height:240px}}
+@media(max-width:700px){.page{padding:20px 14px}.nav-link,.nav-link.active{font-size:14px}.sidebar{padding:13px 14px 0}.page-head{margin-bottom:16px}.page-head p{font-size:14px}.page-head .btn-group{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}.page-head button{padding:9px 7px;font-size:14px}.stat{padding:13px;min-height:0}.stat-icon,.gauge{display:none}.stat-top{font-size:13px;min-height:37px;align-items:start}.stat-value{font-size:29px;margin:4px 0}.stat small{font-size:12px}.map-top{padding:14px}.map-top h2{font-size:18px}.switch{width:100%}.switch button{flex:1;justify-content:center}.map-panel .legend{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:13px 16px}.playbar{gap:12px;padding:10px 12px}.playbar>span{font-size:12px}.map-body{min-height:370px}.city-scroll svg{min-width:675px}.controls-panel .check-list{grid-template-columns:1fr}.safety-label{font-size:12px}.brand b{font-size:19px}.brand-mark svg{width:32px}.home{gap:14px}.map-body:has(.graph-wrap){min-height:auto}.city-scroll{scrollbar-width:thin}.stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.safety-label span{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media print{.sidebar,.stat-icon,.gauge{display:none!important}.stat-value{color:#e4e7eb}.stat small,.stat-top{color:#dadee2}}
+@media(min-width:1101px) and (max-width:1370px){.stat-icon,.gauge{top:44px;width:36px;height:36px}.stat-icon svg,.gauge svg{width:18px;height:18px}.stat small{font-size:12px}}
+@media(min-width:701px) and (max-width:850px){.stat-icon,.gauge{top:43px;width:38px;height:38px}}
+@media(max-width:700px){.page-head .btn-group{grid-template-columns:repeat(2,minmax(0,1fr))}.page-head .btn-group>:only-child{grid-column:span 2}.graph-wrap svg{min-height:0}.side-bottom{display:none}}
+.featured{color:#170542;background:linear-gradient(110deg,#dfdde5,#e4e6eb);border-color:#c3c1cb}
+.featured:hover{background:#dad8df}
+.lab{display:grid;grid-template-columns:minmax(280px, .85fr) minmax(0,1.35fr);gap:18px;align-items:start}
+.lab .panel{padding:clamp(18px,2vw,32px)}
+.lab .best{background:radial-gradient(ellipse at top right,#e1e8ea,transparent 62%),#e9ecf0;border-color:#d4dcdd}
+.lab .control-field{padding:16px 0;border-block:1px solid var(--stroke)}
+.lab label,.allowance,.score>div:first-child,.change{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:15px}
+.lab .control-field label{display:flex;font-size:15px}
+.lab label strong,.allowance strong,.change b{color:var(--teal)}
+.allowance{margin-bottom:10px;color:var(--sub)}
+.choices{display:grid;gap:10px;margin:20px 0}
+.choice{display:flex;gap:12px;align-items:center;text-align:left;border:1px solid #d1d5da;border-radius:12px;color:var(--text);background:#eceef1;padding:14px;font-size:15px;font-weight:600}
+.choice i{font-size:19px;font-style:normal;display:grid;place-items:center;color:var(--sub);width:26px;height:26px;background:#dadee3;border-radius:8px}
+.choice b{margin-left:auto;color:var(--sub);font-size:14px;white-space:nowrap}
+.choice.chosen,.choice:enabled:hover{border-color:#25a18c;background:#e5eced}.choice.chosen i{background:var(--teal);color:#e7ebee}
+.scores{display:grid;gap:16px}.score .mini-bar{margin:8px 0 4px;height:9px}.score b{font-size:20px;font-variant-numeric:tabular-nums}
+.score p{font-size:14px}.lab .callout{font-size:15px;padding:15px;margin:20px 0}
+.change{padding:13px 0;border-bottom:1px solid var(--stroke)}.change span:last-child{white-space:nowrap;color:var(--sub)}
+.blind{text-align:center;margin:35px auto;display:grid;justify-items:center;gap:8px}
+.dial{display:grid;place-items:center;border-radius:100%;background:conic-gradient(var(--teal) var(--arc),#d9dde1 0);width:182px;height:182px;margin-bottom:18px}
+.dial strong{display:grid;place-items:center;border-radius:100%;width:160px;height:160px;background:#ebeef1;font-size:37px;letter-spacing:-1.5px}
+.verdict{color:var(--teal);margin:12px 0}
+@media(max-width:800px){.lab{grid-template-columns:1fr}.lab .panel{padding:16px}.change{font-size:14px}.lab .primary{min-height:46px}.two-line{flex-wrap:wrap}}
+
+/* Civic atlas — paper, ink and ultramarine */
+:root{
+ color-scheme:light;--bg:#f7f8f4;--panel:#fff;--panel2:#f2f4ef;--side:#fff;
+ --stroke:#dce1dc;--sub:#53605d;--dim:#65736e;--text:#15251f;--teal:#2049cd;
+ --green:#007864;--amber:#a76504;--red:#c53729;--blue:#2049cd;--radius:12px;--shadow:none;
+ --font:"Avenir Next", "Segoe UI", -apple-system,BlinkMacSystemFont,Arial,sans-serif;
+}
+body{background:var(--bg);font-weight:400;letter-spacing:-.012em}
+.sidebar{background:white;border-bottom:1px solid #d8ded7;padding-inline:max(3.6vw,calc((100vw - 1480px)/2))}
+.brand{gap:9px}.brand-mark{background:none;color:var(--blue)}.brand b{font-size:23px;letter-spacing:-1.1px}
+.nav-link,.nav-link.active{padding:22px 7px 21px;font-size:15px;font-weight:550;gap:7px}
+.nav-link svg{display:none}.nav-link.active:after{background:var(--blue);box-shadow:none;border-radius:0;height:3px}
+.nav-link:hover{color:var(--blue)}
+.safety-label{background:none;border:0;color:var(--sub);font-size:14px;padding:0}.safety-label span{background:#62917f}
+.page{max-width:1590px;padding:26px 3.6vw 24px}.page-head{margin-bottom:22px;align-items:center}
+.page-head h1{font-family:Georgia,'Times New Roman',serif;font-size:clamp(34px,3.45vw,52px);font-weight:400;letter-spacing:-.045em;line-height:1.1;overflow-wrap:anywhere}
+.page-head>div:first-child{min-width:0}.hero h1{font-size:clamp(39px,4vw,62px)}
+.edition,.eyebrow{font:600 12px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.09em;color:#52635f;text-transform:uppercase;margin-bottom:5px}
+.edition{display:flex;align-items:center;gap:8px}.edition:before{content:"";height:2px;width:22px;background:var(--blue)}
+h2{font-size:21px;letter-spacing:-.6px;font-weight:650}h3{font-size:16px}
+.primary,.secondary,.ghost,.danger,.featured{box-shadow:none;min-height:42px;border-radius:8px;padding:10px 16px;font-size:14px;font-weight:600;letter-spacing:-.01em}
+.ghost,.secondary{color:#24352f;background:white;border:1px solid #cfd7d1}
+.primary{background:var(--blue);color:#fff;border:1px solid var(--blue)}
+.primary:hover{background:#1637a9}.secondary:hover,.ghost:hover{background:#eef2fc;border-color:#b6c4e8;color:#183daf}
+.featured{background:#e3f89c;border:1px solid #cee688;color:#213513}
+.featured:hover{background:#d4ef79;color:#15251f;border-color:#b8da61}
+.danger{background:#fff2ef;color:#ac2e21;border-color:#f1c0b9}
+.icon-btn{min-height:33px;padding:0;border-radius:50%;width:33px}
+.stat-grid{border-block:1px solid #ccd5ce;margin:0 0 22px;padding:17px 0;gap:0}
+.stat{border:0;box-shadow:none;background:none;padding:0 23px;border-radius:0;border-inline-start:1px solid #d9ded7;min-height:auto}
+.stat:first-child{border:0;padding-left:0}
+.stat-top{font-size:14px;font-weight:550;color:#44534e}
+.stat-value{font-size:clamp(30px,2.6vw,42px);font-weight:600;margin:4px 0;color:var(--text);letter-spacing:-1.65px}
+.stat:first-child .stat-value{color:var(--blue)}.stat-value em{color:var(--dim);font-size:20px}
+.stat small{color:#596861;font-size:13px}.gauge{top:14px;right:24px;width:56px;height:56px;background:conic-gradient(var(--blue) var(--fill),#e0e6ee 0)}
+.gauge:before{background:var(--bg);inset:6px}.gauge svg{color:var(--blue)}
+.panel,.scenario-card,dialog{border:1px solid #d9dfd8;background:white;box-shadow:0 2px 3px #13291b05;border-radius:var(--radius)}
+.home{gap:20px;grid-template-columns:minmax(0,1fr) clamp(320px,26vw,395px);align-items:start}
+.map-top{padding:14px 19px}.map-panel{overflow:hidden}
+.switch{background:#f1f3ef;border-color:#e5e9e3;border-radius:8px}
+.switch button{color:#4d5b55}.switch button.active{background:#fff;color:var(--blue);box-shadow:0 1px 3px #15251f21;border-radius:5px}
+.map-body,.city-scroll,.map-body .city-scroll{background:#f9f8f1;display:block;min-height:0;position:relative;max-height:none;inset:auto}
+.city-scroll,.map-body .city-scroll{border-block:1px solid var(--stroke);scrollbar-color:#a5b3b5 #f4f5ee;overflow:auto;max-height:74vh}
+.map-body .city-scroll{max-height:clamp(390px,36vw,620px)}
+.city-scroll svg,.map-body .city-scroll svg{min-width:0;display:block}
+.map-body .city-scroll svg{min-height:0}
+.pin .rim{filter:drop-shadow(0 1.5px 1.5px #273c3140)}
+.pin:hover .rim,.pin:focus-visible .rim{stroke:#13233b;stroke-width:3;fill:currentColor}
+.pin text{font-family:Arial,sans-serif;letter-spacing:-.15px}
+.zoom{right:12px;bottom:12px;gap:2px;box-shadow:0 2px 8px #13221c20;border-radius:9px}
+.zoom button{color:#1a312c;border-color:#cdd7d2;background:#fff;min-height:32px;width:32px;font-size:19px;padding:0}
+.legend,.map-panel .legend{color:#47554f;font-size:14px;gap:18px;padding:12px 18px}
+.legend span{gap:7px}.dot{width:10px;height:10px}
+.ring-key{border-color:var(--red);outline-color:#ed9889;width:10px;height:10px}
+.playbar{padding:10px 18px;border-top:1px solid #e1e6df}
+.playbar .ghost{background:#f0f4ff;color:#2046c2;border-color:#dce6fd;padding:7px 13px}
+.track{background:linear-gradient(#d2dbec,#d2dbec) center/100% 3px no-repeat}
+.track button:before{background:#b2c1d1}.track .passed:before{background:#214bcf}.track .now:before{box-shadow:0 0 0 4px #d8e5ff,0 0 0 6px white}
+.round-note{font-size:14px;padding:0 18px 14px;color:#495b55;line-height:1.5}
+.controls-panel .panel-title .ghost{padding:3px 4px;color:var(--blue);background:none}
+.control-field select,.control-field input[type=text],.search{background:#fbfcfa;border-color:#cad4ce;color:var(--text)}
+.control-field:has(select):after{border-color:#526056}
+.controls-panel .scenario-info{line-height:1.45;color:#526159;margin:10px 0 0}
+.check-list{gap:3px;max-height:216px;scrollbar-color:#becac5 #f0f3ef}
+.check-row{padding:8px 7px;cursor:pointer;font-size:14px;gap:8px}
+.check-row .sector{font-size:12px;color:#65736e}
+.check-row:has(:checked){background:#fff1ec;color:#842f23}.check-row:hover{background:#eef3fb}
+input[type=checkbox]{accent-color:#c53d2d}input[type=range]{accent-color:#2049cd}
+.tag,.tag.operational{background:#e6f6ec;border-color:#c6e6d1;color:#00654d;border-radius:6px;font-size:13px}
+.tag.offline{color:#b13425;background:#fff0ea;border-color:#f6d6cc}.tag.degraded{color:#805004;background:#fff4da;border-color:#f3deaf}
+.controls-panel .section-note{margin-top:10px}.controls-panel .primary{margin-top:0}
+.graph-wrap{background:radial-gradient(#d7dfd9 1px,transparent 1px) #fafbf8;background-size:17px 17px;border-color:#dbe3dc}
+.node:hover rect,.node:focus rect{stroke:var(--blue)}.graph-wrap svg{min-height:0}
+.callout,.model-points li{color:#253e68;background:#eff4ff;border:1px solid #d9e4fa;font-size:15px}
+.callout strong,.repair-gain{color:#1742bd}
+.mini-bar{background:#edf0eb;height:8px}.rank{background:#eff3fc;color:#1d46c7}
+.sector-row{font-size:14px;margin:17px 0}.repair-row{padding:14px 0}
+.detail,.step{background:#f5f7f3;border:1px solid #e1e7e0}
+.detail small,.repair-copy small{font-size:13px}
+.timeline button,.pill{background:#f3f5f1;color:#374840;border-color:#d7dfd8}
+.timeline button.active,.pill.active{background:var(--blue);color:white;border-color:var(--blue)}
+.scenario-card.current{border-color:var(--blue);box-shadow:inset 0 3px var(--blue)}
+.scenario-card p,.panel-title p,.section-note{font-size:15px}
+.lab .best{background:#fff;border-color:#cad7ea;box-shadow:inset 0 3px 0 #2049cd}
+.choice{background:#fafbf8;color:#21322c;border-color:#d6dfd9}
+.choice i{background:#e8eee7;color:#43534c}
+.choice.chosen,.choice:enabled:hover{background:#edf3ff;border-color:#5376da}
+.choice.chosen i{background:var(--blue);color:#fff}
+.choice:disabled{opacity:.6}
+.dial{background:conic-gradient(var(--blue) var(--arc),#e3eaf6 0)}.dial strong{background:white;color:#1d3eaa}
+.lab .score p{font-size:14px}.lab .verdict{font-weight:600}.lab .section-note{line-height:1.55}
+td,th{border-color:#e0e6df}tbody tr:hover{background:#f6f8f3}th{color:#4b5c55}
+dialog{box-shadow:0 20px 65px #1220182e;padding:25px}dialog::backdrop{background:#1b2c3455;backdrop-filter:blur(3px)}
+.toast{background:#173b31;color:white;border-color:#274537}
+footer{font-size:13px;color:#63716b}
+@media(max-width:1180px){.gauge{display:none}.nav-link,.nav-link.active{font-size:14px;padding-inline:4px}.stat{padding-inline:16px}}
+@media(max-width:1100px){.sidebar{padding:14px 3.6vw 0}.nav-link,.nav-link.active{padding:10px 6px 14px}.stat-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.home{grid-template-columns:1fr}.map-body .city-scroll{max-height:62vw}.controls-panel .check-list{grid-template-columns:1fr 1fr}.stat-top{font-size:13px}.stat small{font-size:12px}.map-body .city-scroll svg{min-width:0}}
+@media(max-width:800px){.page-head{display:block}.page-head .btn-group{margin-top:14px}.stat-grid{grid-template-columns:1fr 1fr;row-gap:16px}.stat:nth-child(3){border:0;padding-left:0}.split{grid-template-columns:1fr}.stat-top{min-height:0}.stat{padding-block:0}.stat-value{font-size:30px}}
+@media(max-width:700px){.sidebar{padding:12px 14px 0}.page{padding:19px 14px}.page-head{margin-bottom:18px}.hero h1{font-size:42px}.edition{font-size:11px}.nav-link,.nav-link.active{font-size:14px}.nav-link.active:after{bottom:0}.safety-label{font-size:13px}.page-head button{font-size:14px;padding:9px 5px;gap:5px}.stat-grid{padding:14px 0;margin-bottom:16px}.stat{padding:0 0 0 12px}.stat-value{margin:2px 0}.stat-top{font-size:13px;line-height:1.25;min-height:0}.stat small{font-size:12px;line-height:1.45}.map-top{padding:12px 13px}.map-top h2{font-size:18px}.switch{width:auto}.switch button{padding:6px 9px;white-space:nowrap}.switch svg{display:none}.map-body .city-scroll,.city-scroll{max-height:132vw}.map-panel .legend{font-size:13px;gap:8px;padding:11px 15px}.playbar{padding:9px 13px;gap:12px}.round-note{padding:2px 14px 12px}.zoom{bottom:6px;right:5px;display:flex}.zoom button{width:28px;min-height:28px}.map-body .city-scroll svg{min-width:0}.controls-panel .check-list{grid-template-columns:1fr}.graph-wrap:after{background:#f2f5ee;color:#48554f}.sector-row{grid-template-columns:134px 1fr 41px}.btn-group{gap:7px}.panel-title p,.section-note{font-size:14px}}
+@media(max-width:640px){.city-scroll svg{min-width:0}.map-body .city-scroll{max-height:128vw}.zoom{top:6px;bottom:auto;left:5px;right:auto;flex-direction:column}.zoom button{min-height:28px;width:26px}.map-body .city-scroll svg{padding:0}.stat:nth-child(odd){padding-right:8px}}
+@media(max-width:390px){.page-head .btn-group{grid-template-columns:1fr 1fr}.page-head button svg{display:none}.stat-top{font-size:12px}.brand b{font-size:20px}.header-right{gap:6px}.safety-label{font-size:12px}.map-top h2{font-size:16px}.switch button{font-size:13px}.map-top{padding:10px}.hero h1{font-size:38px}}
+@media print{.sidebar,button,.zoom,.map-top .switch{display:none!important}.page{padding:0}.panel{box-shadow:none}.stat-grid{grid-template-columns:repeat(2,1fr)}}
+.risk-grid{display:grid;grid-template-columns:minmax(290px,1fr) 2fr;gap:20px;align-items:start}
+.risk-grid .panel,.risk-history{padding:clamp(16px,2vw,30px);min-width:0}
+.risk-grid p,.risk-history p,.risk-grid small,.history-row{color:#485b54;font-size:15px;line-height:1.55;margin:12px 0 20px}
+.risk-form fieldset{padding:0;border:0;margin:0;min-width:0}
+.risk-form label,.risk-form input{display:block;width:100%;font-size:15px;font-weight:600}
+.risk-form input{margin:8px 0 20px;background:#fafbf8;border:1px solid #cbd6d0;border-radius:8px;padding:12px;color:#182820}
+.risk-summary{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-block:20px}
+.risk-summary strong,.risk-base{display:block;font-size:clamp(30px,4vw,50px);letter-spacing:-.04em;color:#2049cd}
+.risk-output h3,.risk-output h2{margin-block:16px 8px}
+.risk-output table{margin-top:18px;min-width:0;width:100%}.risk-output td,.risk-output th{padding:10px 4px;white-space:normal}
+.risk-history{margin-top:20px}.history-row{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid #dce2df;padding-top:14px}
+@media(max-width:820px){.risk-grid{grid-template-columns:1fr}.risk-output td,.risk-output th{font-size:13px}.hero .btn-group>:last-child{grid-column:1/-1}}
+/* Miniature city */
+:root{--bg:#f2f6ff;--blue:#394ede;--text:#192946;--stroke:#dce3f2;--radius:18px;--sub:#53627e}
+body{background:linear-gradient(130deg,#f6f8ff 15%,#eaf3ff 50%,#f8f6ff) fixed}
+.page-head h1,.hero h1{font-family:var(--font);font-weight:780;font-size:clamp(34px,3.4vw,54px);letter-spacing:-.055em;color:#192946}
+.edition,.eyebrow{color:#4354be;font-family:var(--font);font-weight:750;letter-spacing:.115em;font-size:11px}
+.page{padding-top:22px}.sidebar{border-color:#dfe5f3}.nav-link.active{color:#3c48d3}
+.stat-grid{border:0;gap:14px;padding:0;margin-bottom:18px}
+.stat-grid .stat{position:relative;overflow:hidden;border-radius:17px;padding:14px 18px;background:var(--wash);border:1px solid #fff;box-shadow:0 4px 12px #24365b08}
+.stat.teal{--wash:#d9f7f0;--accent:#087766;--tile:#16bca2}
+.stat.amber{--wash:#ffefce;--accent:#954902;--tile:#ffac31}
+.stat.red{--wash:#ffe2e6;--accent:#b92850;--tile:#ff637c}
+.stat.purple{--wash:#eae3ff;--accent:#6436bd;--tile:#8a61f3}
+.stat-grid .stat .stat-value{color:var(--accent);font-weight:760}.stat-top,.stat small{color:#35435f}.stat-value em{color:var(--accent)}
+.stat-art{position:absolute;top:calc(50% - 24px);right:20px;display:grid;place-items:center;width:47px;height:47px;border-radius:15px;background:linear-gradient(145deg,#ffffff40,transparent),var(--tile);color:white;box-shadow:inset 0 2px 2px #ffffff80,0 4px 0 var(--accent),0 9px 12px #425c8025;transform:rotate(7deg)}
+.stat-art svg{width:26px;height:26px;stroke-width:2.3}
+.panel,.scenario-card,dialog{border-color:#dce4f2;box-shadow:0 6px 18px #34466b09}
+.primary,.featured,.secondary,.ghost{border-radius:11px}.primary{background:linear-gradient(115deg,#325fea,#5b43e2);border:0;box-shadow:0 3px 0 #2e35ac}
+.featured{background:#ffda67;border-color:#ffc849;color:#523411;box-shadow:0 3px 0 #e3a739}.featured:hover{background:#ffcc49;border-color:#e3a739}
+.map-top{padding:12px 17px}.switch{background:#edf1fa;border:none;border-radius:12px;padding:4px}.switch button.active{background:#394ede;color:white;border-radius:9px;box-shadow:0 2px 4px #243b8f29}
+.map-body .city-scroll.miniature{max-height:clamp(430px,40vw,760px);background:#beeac2}
+.miniature .city-label{filter:drop-shadow(0 3px 2px #24426038)}
+.miniature .model{transition:transform .22s ease;filter:drop-shadow(4px 7px 2px #14285238)}
+.miniature .pin:is(:hover,:focus-visible) .model{transform:translateY(-6px)}
+.miniature .pin:is(:hover,:focus-visible) .label{stroke:#283be6;stroke-width:4}
+.propeller{animation:spinWind 8s linear infinite}@keyframes spinWind{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.propeller{animation:none}.miniature .model{transition:none}}
+.map-body .zoom{right:5px;bottom:5px;left:auto;top:auto}
+.miniature+.zoom button{width:30px;min-height:30px}
+@media(max-width:1170px){.stat-art{width:35px;height:35px;right:10px;top:35px}.stat-art svg{width:20px;height:20px}.stat-grid .stat{padding:12px}.stat-top{font-size:13px}}
+@media(max-width:960px){.stat-art{display:none}.map-body .city-scroll.miniature{max-height:75vw}}
+@media(max-width:800px){.stat-grid{gap:9px}.stat-art{display:grid}.stat-top{min-height:0}}
+@media(max-width:640px){.map-body .city-scroll.miniature{max-height:160vw}.stat-art{display:none}.map-top{flex-wrap:wrap;gap:6px}.map-top h2{font-size:16px}.switch button{padding:7px 8px;font-size:13px}.hero .btn-group{grid-template-columns:1fr 1.45fr}.stat-grid .stat{padding:10px}.stat small{font-size:11px}.miniature+.zoom{flex-direction:row;right:5px;bottom:2px}.miniature+.zoom button{width:26px;min-height:25px}}
+.miniature+.zoom{right:3px;bottom:3px}
+@media(max-width:640px){.map-body .city-scroll.miniature{max-height:165vw}.miniature+.zoom{right:3px;bottom:1px}}
+</style></head>
+<body>
+<div class="shell">
+<aside class="sidebar">
+ <a class="brand" href="#overview" aria-label="ResiliGraph overview"><span class="brand-mark"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M4 9 15 4l10 5 11-5v27l-11 5-10-5-11 5Z" fill="#204be1"/><path d="M15 4v27M25 9v27" fill="none" stroke="#ffffff" stroke-width="1.6"/><path d="m4 25 11-8 10 4 11-9" stroke="#dcff73" stroke-width="4" fill="none"/></svg></span><span><b>ResiliGraph</b><small>Infrastructure intelligence</small></span></a>
+ <nav aria-label="Main navigation" id="nav"></nav>
+ <div class="header-right"><span class="safety-label"><span></span> Fictional city</span><button class="ghost icon-btn" data-action="help" aria-label="Model assumptions" title="Model assumptions">?</button></div>
+</aside><div class="workspace"><span id="crumb" hidden></span>
+<main id="app" tabindex="-1"></main>
+<footer>ResiliGraph uses fictional infrastructure and relative service weights. Not for real emergency operations.</footer>
+</div></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<dialog id="dialog"><div id="dialog-content"></div></dialog>
+<noscript>Enable JavaScript to run the local simulation.</noscript>
+<script type="module">/** ResiliGraph's synthetic city and deterministic infrastructure model.
+ * Dependencies point provider -> consumer. Each group is OR (max), groups are AND (min).
+ * A backup can cap its contribution at 0.5. All capacities are fractions of nominal service.
+ */
+const g=(label,...providers)=>({label,providers:providers.map(p=>typeof p==='string'?{id:p,cap:1}:{id:p[0],cap:p[1]})});
+const n=(id,name,sector,district,weight,effort,x,y,deps=[],description='')=>({id,name,sector,district,weight,effort,x,y,deps,description});
+const SECTORS={
+  Power:{color:'#60a5fa',symbol:'bolt'},Water:{color:'#38bdf8',symbol:'droplet'},
+  Communications:{color:'#a78bfa',symbol:'radio'},Transport:{color:'#fbbf24',symbol:'road'},
+  Healthcare:{color:'#f472b6',symbol:'cross'},Emergency:{color:'#34d399',symbol:'shield'}
+};
+const CITY=[
+ n('grid','North substation','Power','North',8,4,0,0,[],'Primary fictional grid supply.'),
+ n('backup','Local microgrid','Power','East',5,2,0,1,[],'Independent simulated backup; partial service where specified.'),
+ n('reservoir','Reservoir','Water','West',3,2,0,2,[],'Raw water source.'),
+ n('bridge','River crossing','Transport','South',4,1,0,3,[],'One of two modeled access routes.'),
+ n('bypass','Ring road','Transport','East',3,2,0,4,[],'Alternative transport corridor.'),
+ n('plant','Treatment plant','Water','North',8,3,1,0,[g('Electricity','grid',['backup',0.5]),g('Raw water','reservoir')],'Processes water for downstream services.'),
+ n('tower','Mobile tower','Communications','Central',6,2,1,1,[g('Electricity','grid','backup')],'Independent backup keeps the tower online.'),
+ n('dispatch','Transit depot','Transport','South',5,2,1,3,[g('Road access','bridge','bypass'),g('Power','grid',['backup',0.5])],'Coordinates modeled local transit.'),
+ n('pump','Water pumping','Water','Central',8,3,2,0,[g('Treated water','plant'),g('Electricity','grid',['backup',0.5])],'Distributes treated water.'),
+ n('network','Data hub','Communications','Central',7,3,2,1,[g('Network','tower'),g('Electricity','grid',['backup',0.5])],'Connects essential services.'),
+ n('clinic','Community clinic','Healthcare','West',7,2,3,0,[g('Water','pump'),g('Communication','network'),g('Power','grid',['backup',0.5])],'Neighborhood healthcare facility.'),
+ n('hospital','City hospital','Healthcare','Central',10,4,3,1,[g('Water','pump'),g('Power','grid','backup'),g('Communication','network')],'Critical simulated healthcare service.'),
+ n('shelter','Relief shelter','Emergency','East',8,2,3,2,[g('Water','pump'),g('Access','dispatch'),g('Communication','tower')],'Simulated temporary relief center.'),
+ n('rescue','Response center','Emergency','South',9,3,3,3,[g('Communications','network'),g('Access','dispatch')],'Coordinates modeled response operations.'),
+ n('supplies','Supply hub','Emergency','West',6,1,3,4,[g('Access','dispatch'),g('Power','grid',['backup',0.5])],'Simulated resource distribution site.')
+];
+const PRESETS=[
+ {id:'flood',name:'River flood',description:'A fictional flood damages the primary electrical supply, treatment plant and river crossing.',outages:['grid','plant','bridge'],budget:3},
+ {id:'power',name:'Grid disruption',description:'Primary grid supply fails; the independent microgrid provides limited backup.',outages:['grid'],budget:4},
+ {id:'storm',name:'Severe storm',description:'Simultaneous fictional power, communications and transportation failures.',outages:['grid','tower','bypass'],budget:5},
+ {id:'dual',name:'Compound outage',description:'Two power sources and an access route are unavailable. Test dependency redundancy.',outages:['grid','backup','bridge'],budget:4},
+ {id:'challenge',name:'Four-unit challenge',description:'Two power sources and the ring road are offline. Which repairs bring back the most service?',outages:['grid','backup','bypass'],budget:4},
+ {id:'clear',name:'Healthy baseline',description:'No directly damaged facilities. All modeled services are available.',outages:[],budget:4}
+];
+const ESC=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const status=v=>v===0?'Offline':v<1?'Degraded':'Operational';
+const statusKey=v=>v===0?'offline':v<1?'degraded':'operational';
+const pct=v=>Math.round(v*100);
+function validate(nodes){
+ const ids=new Set(nodes.map(n=>n.id));
+ if(ids.size!==nodes.length) throw new Error('Duplicate facility ID');
+ for(const n of nodes){
+  if(!Number.isFinite(n.weight)||n.weight<=0||!Number.isInteger(n.effort)||n.effort<=0) throw new Error('Invalid weight or recovery effort');
+  for(const group of n.deps){if(!group.providers.length) throw new Error('Empty dependency group');for(const p of group.providers){
+   if(!ids.has(p.id)||![0.5,1].includes(p.cap)) throw new Error('Invalid dependency');
+  }}
+ }
+}
+function simulate(nodes,damaged=[]){
+ validate(nodes);
+ const ids=new Set(nodes.map(n=>n.id));const direct=new Set(damaged.filter(id=>ids.has(id)));
+ let health=Object.fromEntries(nodes.map(n=>[n.id,direct.has(n.id)?0:1]));
+ const frames=[{health:{...health},changed:[...direct],round:0}];
+ // Every transition lowers one of the three discrete states (1, 0.5, 0).
+ // Synchronous monotone updates converge within 2V changes + stability check.
+ for(let round=1;round<=2*nodes.length+1;round++){
+  const next={...health},changed=[];
+  for(const n of nodes){
+   let value=direct.has(n.id)?0:1;
+   for(const group of n.deps) value=Math.min(value,Math.max(...group.providers.map(p=>Math.min(health[p.id],p.cap))));
+   next[n.id]=Math.min(value,health[n.id]);
+   if(next[n.id]!==health[n.id]) changed.push(n.id);
+  }
+  if(!changed.length){return {health,frames,direct:[...direct],metrics:metrics(nodes,health,direct)};}
+  health=next;frames.push({health:{...health},changed,round});
+ }
+ throw new Error('Unexpected non-convergence');
+}
+function metrics(nodes,health,direct=new Set()){
+ const total=nodes.reduce((s,n)=>s+n.weight,0);
+ const service=nodes.reduce((s,n)=>s+n.weight*health[n.id],0);
+ const offline=nodes.filter(n=>health[n.id]===0).length;
+ const degraded=nodes.filter(n=>health[n.id]===0.5).length;
+ const critical=nodes.filter(n=>n.weight>=8&&health[n.id]<1).length;
+ const sectors=Object.keys(SECTORS).map(name=>{
+  const group=nodes.filter(n=>n.sector===name);const w=group.reduce((s,n)=>s+n.weight,0);
+  return {name,capacity:w?group.reduce((s,n)=>s+n.weight*health[n.id],0)/w:1,affected:group.filter(n=>health[n.id]<1).length,count:group.length};
+ });
+ return {capacity:total?service/total:1,service,total,offline,degraded,operational:nodes.length-offline-degraded,affected:offline+degraded,critical,direct:direct.size,indirect:nodes.filter(n=>health[n.id]<1&&!direct.has(n.id)).length,sectors};
+}
+function explain(nodes,result,id){
+ const node=nodes.find(n=>n.id===id);if(!node)return [];
+ if(result.direct.includes(id))return ['Registered direct outage.'];
+ const reason=node.deps.map(group=>{
+ const items=group.providers.map(p=>({name:nodes.find(n=>n.id===p.id).name,v:Math.min(result.health[p.id],p.cap),cap:p.cap}));
+ return {label:group.label,value:Math.max(...items.map(p=>p.v)),items};
+ });
+ return reason;
+}
+function compareRepairs(nodes,damaged){
+ const base=simulate(nodes,damaged);
+ return base.direct.map(id=>{
+  const node=nodes.find(n=>n.id===id);const next=simulate(nodes,base.direct.filter(x=>x!==id));
+  const gain=next.metrics.capacity-base.metrics.capacity;
+  return {id,name:node.name,effort:node.effort,gain,score:gain/node.effort,newCapacity:next.metrics.capacity,improved:nodes.filter(n=>next.health[n.id]>base.health[n.id]).map(n=>n.name),criticalRecovered:base.metrics.critical-next.metrics.critical};
+ }).sort((a,b)=>b.score-a.score||b.gain-a.gain||a.effort-b.effort||a.id.localeCompare(b.id));
+}
+function recoveryPlan(nodes,damaged,budget=4,strategy='greedy'){
+ let left=simulate(nodes,damaged).direct,remaining=Math.max(0,Math.floor(budget));const steps=[];
+ const start=simulate(nodes,left);let current=start;
+ while(left.length&&remaining>0){
+  let choices=compareRepairs(nodes,left).filter(x=>x.effort<=remaining);
+  if(strategy==='baseline')choices.sort((a,b)=>a.effort-b.effort||a.id.localeCompare(b.id));
+  if(!choices.length)break;
+  // A zero-gain action may unlock a later action (complementarity); include it if affordable.
+  const choice=choices[0];remaining-=choice.effort;left=left.filter(x=>x!==choice.id);current=simulate(nodes,left);
+  steps.push({...choice,capacity:current.metrics.capacity,remaining,outages:[...left]});
+ }
+ return {start:start.metrics.capacity,end:current.metrics.capacity,used:Math.max(0,Math.floor(budget))-remaining,remaining,steps,final:current};
+}
+function criticalNodes(nodes){
+ const base=simulate(nodes,[]).metrics.capacity;
+ return nodes.map(n=>{const r=simulate(nodes,[n.id]);return {id:n.id,name:n.name,loss:base-r.metrics.capacity,affected:r.metrics.affected,indirect:r.metrics.indirect};}).sort((a,b)=>b.loss-a.loss||a.id.localeCompare(b.id));
+}
+
+// Exhaustive repair-set search for the small fictional fixture.
+// Compile the same max/min update rule to integer indices for repeated trials.
+function optimize(nodes,damaged,budget){
+ validate(nodes);
+ const limit=Math.max(0,Math.floor(budget));
+ if(!Number.isFinite(limit))throw new Error('Invalid effort budget');
+ const ids=new Map(nodes.map((n,i)=>[n.id,i]));
+ const broken=nodes.filter(n=>damaged.includes(n.id));
+ if(broken.length>15)throw new Error('Exact search supports up to 15 damaged facilities');
+ const groups=nodes.map(n=>n.deps.map(g=>g.providers.map(p=>({i:ids.get(p.id),cap:p.cap}))));
+ const start=new Float64Array(nodes.length).fill(1), work=start.slice();
+ for(const n of broken)start[ids.get(n.id)]=0;
+ let gain=-1,used=0,checked=0,best=[],trial=[];
+ function search(first,cost){
+  checked++;
+  work.set(start);
+  // Monotone in-place iteration reaches the same greatest fixed point.
+  let changed;
+  do{
+   changed=false;
+   for(let i=0;i<nodes.length;i++){
+    if(!work[i])continue;
+    for(const group of groups[i]){
+     let v=0;
+     for(const p of group)v=Math.max(v,Math.min(work[p.i],p.cap));
+     if(v<work[i]){work[i]=v;changed=true}
+    }
+   }
+  }while(changed);
+  let score=0;
+  for(let i=0;i<nodes.length;i++)score+=work[i]*nodes[i].weight;
+  if(score>gain||(score===gain&&cost<used)){
+   gain=score;used=cost;best=trial.slice();
+  }
+  for(let i=first;i<broken.length;i++){
+   const n=broken[i],idx=ids.get(n.id);
+   if(cost+n.effort>limit)continue;
+   start[idx]=1;trial.push(n.id);search(i+1,cost+n.effort);trial.pop();start[idx]=0;
+  }
+ }
+ search(0,0);
+ const final=simulate(nodes,damaged.filter(x=>!best.includes(x)));
+ if(Math.abs(final.metrics.service-gain)>1e-8)throw new Error('Disagreement between solvers');
+ return {best,checked,used,remaining:limit-used,end:final.metrics.capacity,final};
+}
+
+
+
+function validateRun(x) {
+ const integer=(v,max)=>Number.isInteger(v)&&v>=0&&v<=max;
+ if(!x||!Array.isArray(x.outages)||x.outages.length>15||
+    new Set(x.outages).size!==x.outages.length||
+    x.outages.some(id=>!CITY.some(n=>n.id===id))||
+    !integer(x.budget,20)||!integer(x.seed,4294967295)||!integer(x.chance,100))
+   throw new Error('Invalid scenario');
+ const {outages,budget,seed,chance}=x;
+ return {outages,budget,seed,chance};
+}
+
+// One stream of shocks for all comparisons. Protection prevents direct damage only.
+function analyze(input,progress=()=>{}) {
+ const config=validateRun(input),{outages,budget,seed,chance}=config;
+ const simulation=simulate(CITY,outages);
+ const exact=optimize(CITY,outages,budget);
+ const greedy=recoveryPlan(CITY,outages,budget);
+ const trials=1000,loss=CITY.map(()=>0),offline=CITY.map(()=>0),affected=CITY.map(()=>0);
+ let state=seed,sum=0,below=0;
+ const random=()=>((state=(Math.imul(1664525,state)+1013904223)>>>0)/4294967296);
+ const cache=new Map();
+ function evaluate(ids){
+  const key=ids.join(',');
+  if(!cache.has(key)){
+   const {metrics:{capacity},health}=simulate(CITY,ids);
+   cache.set(key,{capacity,health});
+  }
+  return cache.get(key);
+ }
+ for(let t=1;t<=trials;t++){
+  const damage=outages.filter(()=>random()*100<chance);
+  const {capacity,health}=evaluate(damage);
+  sum+=capacity;
+  if(capacity<.5)below++;
+  CITY.forEach(({id},i)=>{
+   if(!health[id])offline[i]++;
+   if(health[id]<1)affected[i]++;
+   if(damage.includes(id))loss[i]+=evaluate(damage.filter(d=>d!==id)).capacity-capacity;
+  });
+  if(t%100===0)progress(t);
+ }
+ const risks=CITY.map(({id,name,effort},i)=>({id,name,effort,offline:offline[i]/trials,
+  affected:affected[i]/trials,gain:loss[i]/trials})).sort((a,b)=>b.affected-a.affected||b.offline-a.offline);
+ const protection=risks.filter(n=>n.effort<=budget&&n.gain>0).sort((a,b)=>b.gain-a.gain||a.effort-b.effort)[0]||null;
+ return {config,simulation,exact,greedy,trials,mean:sum/trials,below:below/trials,risks,protection};
+}
+
+// ASCII-only PDF with fixed layout. All labels come from the built-in city.
+function makePDF(r){
+ const percent=x=>(100*x).toFixed(1)+'%';
+ let stream='';
+ function line(y,text,size=11,x=36){
+  stream+='BT /F '+size+' Tf '+x+' '+y+' Td ('+text.replace(/[()\\]/g,'\\$&')+') Tj ET\n';
+ }
+ line(790,'ResiliGraph   /   Scenario assessment',22);
+ line(765,'Synthetic infrastructure   |   Planning exercise only   |   Model v5');
+ line(733,'Recovery with all selected outages',15);
+ line(710,'Initial capacity '+percent(r.simulation.metrics.capacity)+'     Greedy '+percent(r.greedy.end)+'     Optimal '+percent(r.exact.end));
+ line(690,'Effort '+r.exact.used+' of '+r.config.budget+'    /    '+r.exact.checked+' affordable combinations');
+ line(666,'Optimal repairs (facility IDs)',12);
+ for(let i=0;i<r.exact.best.length;i+=6)line(647-i*3,r.exact.best.slice(i,i+6).join(', '));
+ if(!r.exact.best.length)line(647,'None');
+ line(580,'Risk analysis   /   1,000 trials',15);
+ line(558,'Each marked facility fails independently with '+r.config.chance+'% probability. Seed '+r.config.seed);
+ line(537,'Mean capacity '+percent(r.mean)+'     Chance of less than half service '+percent(r.below));
+ line(513,r.protection?'Protect '+r.protection.name+' for an estimated '+(r.protection.gain*100).toFixed(1)+' point gain.':'No affordable single protection improves the sample.');
+ line(493,'Assumes direct damage prevention costs the same effort as repair.',10);
+ ['Facility','Exposed','Offline','Impaired or offline'].forEach((s,i)=>line(458,s,11,[36,205,305,405][i]));
+ r.risks.forEach((n,i)=>[n.name,r.config.outages.includes(n.id)?'Yes':'No',percent(n.offline),percent(n.affected)].forEach((s,j)=>line(433-i*23,s,11,[36,205,305,405][j])));
+ line(60,'Capacity uses relative service weights. Probabilities are hypothetical and uncalibrated.',10);
+ const objects=['<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Kids [3 0 R] /Count 1 >>','<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F 4 0 R >> >> /Contents 5 0 R >>','<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>','<< /Length '+stream.length+' >>\nstream\n'+stream+'endstream'];
+ let pdf='%PDF-1.4\n',xref='xref\n0 6\n0000000000 65535 f \n';
+ objects.forEach((s,i)=>{xref+=String(pdf.length).padStart(10,'0')+' 00000 n \n';pdf+=(i+1)+' 0 obj\n'+s+'\nendobj\n'});
+ return pdf+xref+'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n'+pdf.length+'\n%%EOF\n';
+}
+
+// Orthographic projection of solid meshes. Local coordinates are in city units.
+// Each block has its own origin so the portrait layout can reflow independently.
+function cityScene(nodes,r,frame,portrait,zoom,angle){
+ const cols=portrait?3:5, rows=15/cols,W=cols*210,H=rows*190+(portrait?70:42);
+ const sequence=portrait?
+ 'grid plant backup reservoir pump tower supplies bridge bypass clinic hospital network dispatch rescue shelter':
+ 'reservoir grid plant tower backup pump clinic bridge network bypass supplies dispatch hospital rescue shelter';
+ const ids=sequence.split(' '), health=r.frames[frame??r.frames.length-1].health;
+ const pos=i=>[105+(i%cols)*210+(Math.floor(i/cols)%2?10:-7),127+Math.floor(i/cols)*190];
+ const middle=pos(7)[1],sign=angle<0?-1:1;
+ const cos=Math.cos(angle),sin=Math.sin(angle);
+ const fmt=v=>Math.round(v*10)/10;
+ const P=(x,y,z=0)=>[fmt(cos*x-sin*y),fmt(.58*(sin*x+cos*y)-z)];
+ const poly=(v,c)=>'<polygon points="'+v.map(a=>P(...a).join(',')).join(' ')+'" fill="'+c+'" stroke="'+c+'" stroke-width=".55" stroke-linejoin="round"/>';
+ function line(a,b,c,w=2){
+  return '<path d="M'+P(...a)+'L'+P(...b)+'" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round"/>';
+ }
+ const oval=(x,y,z,w,h,c)=>{const [a,b]=P(x,y,z);return '<ellipse cx="'+a+'" cy="'+b+'" rx="'+w+'" ry="'+h+'" fill="'+c+'"/>'};
+ const white=['#fffefd','#dce6ff','#91a6ce'],sea=['#72ecff','#23b7ef','#1971c5'],coral=['#ffab7f','#ff6857','#d03947'],sun=['#ffef83','#ffbc35','#eb802c'],blue=['#9faeff','#6673ea','#444db0'],mint=['#8cf5ce','#20c5a2','#0f9184'],slate=['#7d93b7','#52668e','#36496d'];
+ function box(x,y,z,w,d,h,colors=white){
+  const [top,front,side]=colors,a=x-w/2,b=x+w/2,c=y-d/2,e=y+d/2,l=sign>0?b:a,t=z+h;
+  return poly([[l,c,z],[l,e,z],[l,e,t],[l,c,t]],side)+poly([[a,e,z],[b,e,z],[b,e,t],[a,e,t]],front)+poly([[a,c,t],[b,c,t],[b,e,t],[a,e,t]],top);
+ }
+ function cylinder(x,y,z,radius,h,colors){
+  const [cx,cy]=P(x,y,z),ry=radius*.58;
+  return oval(x,y,z,radius,ry,colors[2])+'<rect x="'+(cx-radius)+'" y="'+(cy-h)+'" width="'+radius*2+'" height="'+h+'" fill="'+colors[1]+'"/><rect x="'+(cx+radius*.48)+'" y="'+(cy-h)+'" width="'+radius*.52+'" height="'+h+'" fill="'+colors[2]+'"/>'+oval(x,y,z+h,radius,ry,colors[0]);
+ }
+ function tree(x,y,s,k){
+  const c=['#13aa80','#71c940','#11b694','#ffac42'][k%4];
+  return oval(x+3,y,0,s*1.2,s*.5,'#267e7338')+line([x,y,0],[x,y,s*1.45],'#77504c',s*.28)+oval(x,y,s*1.8,s,s*1.38,c)+oval(x-s*.25,y,s*2.2,s*.72,s*.94,['#4fe38e','#b6ed55','#51dfbd','#ffdb69'][k%4]);
+ }
+ function building(x,y,w,d,h,color,windows=true){
+  let out=box(x+6,y+5,0,w+5,d+3,1,['#617cb34a','#617cb34a','#617cb34a'])+box(x,y,1,w,d,h,white);
+  if(windows)for(let i=7;i<h-3;i+=11)out+=box(x,y,i,w+1,d+1,5,['#99ebff','#51bbe4','#3272af']);
+  return out+box(x,y,h+1,w+3,d+3,5,color)+box(x-w*.18,y,h+6,w*.32,d*.45,5,white);
+ }
+ function cross(x,y,z){
+  return box(x,y,z,24,8,3,coral)+box(x,y,z,8,24,3,coral);
+ }
+ function van(x,y,z,color){
+  return box(x,y,z,26,13,6,color)+box(x-1,y,z+6,18,12,5,slate)+box(x-1,y,z+11,18,12,2,color)+[-8,8].map(i=>oval(x+i,y+7,z+2,3,3,'#304261')).join('');
+ }
+ function landmark(id){
+  let s='';
+  switch(id){
+   case 'hospital':case 'clinic':{
+    const h=id==='hospital'?61:33;
+    return building(-30,0,34,39,23,sea)+building(0,0,49,44,h,white)+cross(4,0,h+8)+building(33,8,26,30,23,sea)+box(0,25,0,20,12,13,coral)+van(-19,39,1,white);
+   }
+   case 'reservoir':case 'plant':case 'pump':
+    if(id==='reservoir')return cylinder(0,0,0,48,24,white)+cylinder(0,0,24,42,2,sea)+oval(0,0,27,39,22,'#1fc7f7')+line([-22,0,28],[4,0,28],'#c2faff',3)+line([2,12,28],[20,12,28],'#c2faff',2);
+    s=building(10,-21,70,26,id==='plant'?32:19,sea);
+    for(const x of [-23,23])s+=cylinder(x,11,1,21,19,white)+cylinder(x,11,20,18,2,sea)+oval(x,11,23,15,8,'#21b6ef')+line([x-10,11,24],[x+10,11,24],'white');
+    return s+line([-22,35,6],[22,35,6],'#167dba',6);
+   case 'tower':
+    s=building(0,0,41,34,15,blue);
+    for(const x of [-16,16]){
+     s+=line([x,0,21],[0,0,97],'#526693',4);
+     for(let j=0;j<4;j++)s+=line([x*(1-j/5),0,22+j*15],[-x*(.8-j/5),0,37+j*15],'#7082a9');
+     s+=box(x*.52,0,71,7,7,20,coral);
+    }
+    return s+oval(0,0,99,5,5,'#f54869');
+   case 'grid':
+    s=building(-18,-13,45,37,35,sun,false);
+    for(const x of [8,32]){
+     s+=cylinder(x,0,0,8,54,slate);
+     for(const z of [33,44,55])s+=cylinder(x,0,z,8.4,5,sun);
+    }
+    for(const x of [-30,-10,10,30])s+=box(x,26,0,13,15,17,slate)+line([x,26,17],[x,26,29],'#744d51',4);
+    return s;
+   case 'backup':
+    for(const x of [-25,22]){
+     s+=line([x,0,0],[x,0,59],'#97b0c9',7)+line([x,0,0],[x,0,59],'white',4);
+     const [a,b]=P(x,0,59);
+     s+='<g transform="translate('+a+' '+b+')"><g class="propeller">'+[0,120,240].map(v=>'<path transform="rotate('+v+')" d="M-3 0L-2 -29Q7 -22 3 0Z" fill="white" stroke="#96b5cf"/>').join('')+'</g><circle r="5" fill="#fb7f4c"/></g>';
+    }
+    return s+box(0,25,0,62,23,7,blue);
+   case 'bridge':
+    s=box(0,0,2,42,165,7,slate)+line([0,-80,10],[0,80,10],'#fffbc2',2);
+    for(const y of [-39,39]){
+     for(const x of [-21,21]){
+      s+=box(x,y,0,6,7,54,coral);
+      for(const a of [-35,35])s+=line([x,y,51],[x,y+a,10],'#fff7e4',2);
+     }
+     s+=box(0,y,52,48,7,5,coral);
+    }
+    return s;
+   case 'bypass':
+    return cylinder(0,0,0,50,7,slate)+cylinder(0,0,7,32,1,mint)+tree(0,0,12,0)+van(-6,41,8,sun)+van(6,-41,8,coral);
+   case 'network':
+    for(const x of [-30,0,30].sort((a,b)=>sign*(a-b)))s+=building(x,0,25,40,x===0?67:44,blue);
+    return s;
+   case 'dispatch':
+    return building(0,-13,86,39,22,sun,false)+[-30,0,30].map(x=>box(x,8,1,22,3,16,slate)+van(x,24,1,sun)).join('');
+   case 'rescue':
+    return building(-21,0,39,42,43,coral)+building(20,5,40,37,21,coral,false)+box(20,24,0,30,2,18,slate)+van(15,36,1,coral);
+   case 'supplies':
+    return building(-8,-8,76,43,27,blue,false)+[-23,0,23].map((x,i)=>box(x,25,1,21,26,15,[sun,coral,mint][i])).join('');
+   default:
+    for(const x of [-27,22])s+=box(x,0,0,40,42,25,white)+poly([[x-23,23,25],[x,23,45],[x+23,23,25]],'#fff6cc')+poly([[x,23,45],[x,-23,45],[x+23,-23,25],[x+23,23,25]],'#ff7752')+poly([[x,23,45],[x,-23,45],[x-23,-23,25],[x-23,23,25]],'#ffb15e')+box(x,22,0,12,2,18,mint);
+    return s;
+  }
+ }
+ const group=(x,y,v)=>'<g transform="translate('+x+' '+y+')">'+v+'</g>';
+ let ground='<rect width="100%" height="100%" fill="#bdebc2"/>',town='',labels='';
+ function road(path){
+  return ['#effbde','#879bb2','#fef9db'].map((c,i)=>'<path d="'+path+'" stroke="'+c+'" stroke-width="'+[30,21,2][i]+'" '+(i===2?'stroke-dasharray="10 9"':'')+' fill="none"/>').join('');
+ }
+ for(let j=0;j<=rows;j++){
+  const y=190*j+18;
+  ground+=road('M-10 '+y+' l'+(W+20)+' 0');
+  for(let k=0;k<cols;k++){
+   ground+=group(38+210*k+(j*67)%130,y+3,van(0,0,0,[coral,white,sun,blue][(k+j)%4]));
+  }
+ }
+ for(let i=0;i<=cols;i++){
+  const x=i*210;
+  ground+=road('M'+(x+8)+' -10 '+Array.from({length:rows},(_,j)=>'L'+(x+(j%2?10:-10))+' '+(j*190+115)).join(' ')+' L'+x+' '+H);
+ }
+ const [cx]=pos(7);
+ // Channel across the central block, with the bridge deck crossing both banks.
+ const stream='M-30 '+(middle-102)+' Q'+(cx*.75)+' '+(middle-130)+' '+(cx-76)+' '+(middle-23*sign)+' Q'+cx+' '+middle+' '+(cx+76)+' '+(middle+23*sign)+' T'+(cx+239)+' '+(middle+78)+' L'+(W+90)+' '+(middle+76);
+ for(const [c,w] of [['#e5f5da',69],['#6bdfe8',60],['#35c6ef',48],['#39bafa',26]])ground+='<path d="'+stream+'" fill="none" stroke="'+c+'" stroke-width="'+w+'"/>';
+ for(let i=0;i<15;i++){
+  const [x,y]=pos(i),id=ids[i],n=nodes.find(a=>a.id===id),h=health[id],direct=r.direct.includes(id);
+  const color=['#e93651','#bb6500','#047c64'][h*2];
+  let district='';
+  if(id!=='bridge'){
+   district+=box(0,0,-6,137,107,7,['#e9efea','#99b0b4','#83a2ad'])+box(0,0,1,126,96,1,['#f6f6e4','#d6e4d3','#acc5bb']);
+  }
+  for(const side of [-1,1]){
+   if(id!=='bridge'){
+    const k=(i+(side+1)*2)%5;
+    district+=group(side*73,-59,building(0,0,22+k*2,23,14+7*k,[coral,blue,sea,sun,white][k]));
+    district+=group(side*53,-42,building(0,0,21,19,14+5*(4-k),[sea,white,coral,blue,mint][k]));
+   }
+   if(id==="bridge")continue;
+   district+=group(side*79,13,tree(0,0,10,(i+side+1)%3)+tree(15,8,7,i%4));
+   district+=group(side*63,32,tree(0,0,8,(i+2)%3));
+  }
+  town+=group(x,y,district);
+  const lw=Math.max(108,n.name.length*(portrait?9.4:8.2)+38);
+  const pin='<rect class="label" x="'+(-lw/2)+'" y="44" width="'+lw+'" height="29" rx="10" stroke="'+(direct?color:'#ffffff')+'" stroke-width="2.5" fill="white"/>'+
+   (direct?'<circle cx="'+(16-lw/2)+'" cy="58.5" r="9" stroke="'+color+'" stroke-width="1.5" fill="none"/>':'')+
+   '<circle cx="'+(16-lw/2)+'" cy="58.5" r="6" fill="'+color+'"/><text y="64" x="10" text-anchor="middle" font-size="'+(portrait?18:16)+'"  font-weight="700" fill="#152b47">'+n.name+'</text>';
+  labels+='<g class="pin" data-node="'+id+'" role="button" tabindex="0" aria-label="'+n.name+', '+(direct?'direct outage, ':'')+(h*100)+'% capacity" transform="translate('+x+' '+y+')"><title>'+n.name+' · '+(h*100)+'% capacity</title><g class="model">'+landmark(id)+'</g><g class="city-label">'+pin+'</g></g>';
+ }
+ return '<div class="city-scroll miniature"><svg role="group" aria-label="3D model of fictional city" viewBox="0 0 '+W+' '+H+'" style="width:'+zoom*100+'%">'+ground+town+labels+'</svg></div>';
+}
+
+
+
+
+const root=document.querySelector('#app'),nav=document.querySelector('#nav'),toast=document.querySelector('#toast'),dialog=document.querySelector('#dialog');
+const icon=(name)=>{const paths={pause:'<path d="M8 5v14M16 5v14"/>',overview:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',graph:'<circle cx="5" cy="6" r="2.5"/><circle cx="19" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M7 8l4 7m6-7-4 7M8 6h8"/>',map:'<path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6-12v15"/>',recover:'<path d="M3 12h4l3-7 4 14 3-7h4"/><path d="M3 3v18h18"/>',scenario:'<path d="M4 7h16M4 12h16M4 17h16"/><circle cx="8" cy="7" r="2" fill="currentColor"/><circle cx="16" cy="12" r="2" fill="currentColor"/><circle cx="10" cy="17" r="2" fill="currentColor"/>',reports:'<path d="M6 3h9l4 4v14H6zM15 3v5h4M9 12h7m-7 4h7"/>',bolt:'<path d="m13 2-9 12h7l-1 8 10-12h-8z"/>',droplet:'<path d="M12 3c-2 4-7 9-7 13a7 7 0 0 0 14 0c0-4-5-9-7-13z"/>',radio:'<circle cx="12" cy="10" r="2"/><path d="M8 7a5 5 0 0 0 0 6m8-6a5 5 0 0 1 0 6M5 4a9 9 0 0 0 0 12m14-12a9 9 0 0 1 0 12M12 12v9"/>',road:'<path d="M8 3 4 21m12-18 4 18m-8-18v4m0 3v4m0 3v4"/>',cross:'<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/>',shield:'<path d="M12 3 4 6v6c0 4 3 7 8 9 5-2 8-5 8-9V6z"/><path d="m8 12 3 3 5-6"/>',activity:'<path d="M3 12h4l3-7 4 14 3-7h4"/>',alert:'<path d="m12 3 10 17H2zM12 9v4m0 3v1"/>',download:'<path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/>',play:'<path d="m8 5 11 7-11 7z"/>',reset:'<path d="M3 12a9 9 0 1 1 3 7M3 4v8h8"/>',plus:'<path d="M12 5v14M5 12h14"/>',check:'<path d="m5 12 4 4 10-10"/>'};return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(paths[name]||paths.activity)+'</svg>';};
+const pages=[['overview','Overview','overview'],['graph','Dependencies','graph'],['map','City map','map'],['recovery','Recovery','recover'],['scenarios','Scenarios','scenario'],['risk','Risk lab','scenario'],['reports','Reports','reports']];
+const clone=p=>({...p,outages:[...p.outages]});
+const storageKey='resiligraph.saved.v1';
+function readSaved(){try{const raw=JSON.parse(localStorage.getItem(storageKey)||'[]');return Array.isArray(raw)?raw.filter(x=>x&&typeof x.name==='string'&&x.name.trim()&&typeof x.id==='string'&&x.id.startsWith('custom-')&&Array.isArray(x.outages)&&Number.isInteger(x.budget)).slice(0,40).map(x=>({...x,name:x.name.slice(0,70),description:'Saved local simulation.',outages:[...new Set(x.outages.filter(id=>CITY.some(n=>n.id===id)))],budget:Math.min(20,Math.max(0,x.budget))})):[]}catch{return [];}}
+const sectorInk={Power:'#3d59be',Water:'#127eae',Communications:'#7654a1',Transport:'#9c6000',Healthcare:'#b44463',Emergency:'#007661'};
+const state={page:'overview',scenario:clone(PRESETS[0]),draft:[...PRESETS[0].outages],budget:PRESETS[0].budget,selected:'hospital',frame:null,saved:readSaved(),filter:'All',search:'',applied:[]};
+const result=()=>verified&&same(verified.direct,state.scenario.outages)?verified:simulate(CITY,state.scenario.outages);
+const scenarios=()=>[...PRESETS,...state.saved,...(state.scenario.id==="history"?[state.scenario]:[])];
+const cap=v=>pct(v)+'%';
+const gain=v=>(v>=0?'+':'')+(v*100).toFixed(1)+' pts';
+const badge=v=>'<span class="tag '+statusKey(v)+'">'+status(v)+'</span>';
+const bar=(v,c='var(--teal)')=>'<div class="mini-bar"><span style="width:'+Math.max(0,Math.min(100,v*100))+'%;background:'+c+'"></span></div>';
+const button=(action,label,kind='secondary',ico='',data='')=>'<button type="button" class="'+kind+'" data-action="'+action+'" '+data+'>'+ (ico?icon(ico):'')+ESC(label)+'</button>';
+const pagehead=(title,desc,actions='',kicker='City resilience simulator')=>'<div class="page-head"><div><div class="eyebrow">'+ESC(kicker)+'</div><h1>'+ESC(title)+'</h1><p>'+ESC(desc)+'</p></div>'+(actions?'<div class="btn-group">'+actions+'</div>':'')+'</div>';
+const panelTitle=(title,desc='',actions='')=>'<div class="panel-title"><div><h2>'+ESC(title)+'</h2>'+(desc?'<p>'+ESC(desc)+'</p>':'')+'</div>'+actions+'</div>';
+function showToast(msg){toast.textContent=msg;toast.className='toast visible';clearTimeout(showToast.timer);showToast.timer=setTimeout(()=>toast.className='toast',3600);}
+function selectScenario(p){clearTrial();undo=null;state.scenario=clone(p);state.draft=[...p.outages];state.budget=p.budget;state.frame=null;state.applied=[];render();}
+function setPage(p){const dest=pages.find(x=>x[0]===p)?p:'overview';state.page=dest;state.frame=null;render();window.scrollTo({top:0,behavior:'instant'});}
+function saveLocal(){try{localStorage.setItem(storageKey,JSON.stringify(state.saved));return true;}catch{return false;}}
+function saveScenario(name){const s={id:'custom-'+Date.now().toString(36),name:name.trim().slice(0,70),description:'Saved local simulation.',outages:[...state.scenario.outages],budget:state.budget};if(!s.name)return false;if(state.saved.length>=40){showToast('Saved scenario limit reached. Delete an old scenario first.');return false;}state.saved.push(s);const persisted=saveLocal();showToast(persisted?'Scenario saved on this device.':'Saved for this session only; storage unavailable.');return true;}
+const coordinates={
+  grid:[282,78],plant:[491,77],reservoir:[98,148],clinic:[106,323],supplies:[187,450],
+  pump:[302,205],tower:[696,114],network:[504,211],hospital:[432,335],
+  backup:[872,69],bypass:[852,216],shelter:[826,391],bridge:[267,307],dispatch:[610,439],rescue:[657,307]
+};
+const palette=['#d43e30','#a96a08','#007864'];
+const tone=v=>palette[v*2];
+const symbols={grid:'bolt',backup:'bolt',reservoir:'droplet',plant:'droplet',pump:'droplet',bridge:'road',bypass:'road',dispatch:'road',tower:'radio',network:'graph',clinic:'cross',hospital:'cross',rescue:'shield',supplies:'box',shelter:'home'};
+const glyph=(name)=>({
+ box:'<path d="M3 7 12 2l9 5v10l-9 5-9-5zM3 7l9 5 9-5m-9 5v10"/>',
+ home:'<path d="m2 11 10-9 10 9M5 9v12h14V9M10 21v-7h4v7"/>',
+})[name]||icon(name).split('aria-hidden="true">')[1].split('</svg>')[0];
+const phone=window.matchMedia?.('(max-width: 640px)');
+const compactPoints={
+ grid:[88,61],plant:[258,53],backup:[431,72],
+ reservoir:[89,188],pump:[255,209],tower:[427,180],
+ bridge:[92,321],network:[265,343],bypass:[437,312],
+ clinic:[83,455],hospital:[243,466],rescue:[425,451],
+ supplies:[95,584],dispatch:[263,594],shelter:[436,575]
+};
+function streetPlan(compact){
+ const width=compact?520:970,height=compact?657:520;
+ let seed=417;
+ const rand=()=>((seed=seed*16807%2147483647)/2147483647);
+ let out='<rect width="100%" height="100%" fill="#fbfaf3"/>';
+ for(let i=0;i<16;i++){
+   const w=width/4,h=height/4,x=i%4*w,y=Math.floor(i/4)*h;
+   const angle=[-18,-18,8,23,-11,-18,8,23,28,28,-9,-9,10,28,-9,-9][i];
+   out+='<svg x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" overflow="hidden"><g transform="rotate('+angle+' '+w/2+' '+h/2+')">';
+   for(let a=-80;a<w+80;a+=42)for(let b=-80;b<h+80;b+=28){
+     let color=rand()<.07?'#d2e5cd':['#ecebe1','#eeeae2','#e9e7df','#e5e5db'][Math.floor(rand()*4)];
+     out+='<rect x="'+a+'" y="'+b+'" width="38" height="24" rx="3" fill="'+color+'"/>';
+     if(rand()>.45)out+='<path d="M'+(a+5)+' '+(b+18)+'v-12h25" fill="none" stroke="#dcdcd2" stroke-width="4"/>';
+   }
+   out+='</g></svg>';
+ }
+ const parks=compact?['M-4 102L109 127 51 228H-4Z','M300 501Q358 455 411 512L404 551 309 562Z','M400 0H530V125L449 97Z']:['M-4 -4H207L142 80 67 67 30 146H-4Z','M570 0H643L633 67 549 122 529 64Z','M728 165L796 136 841 181 797 239 728 226Z','M0 377L81 402 165 526H0Z','M489 380L564 426 490 525 438 525Z','M762 482L941 427 976 533 720 530Z'];
+ for(const d of parks)out+='<path d="'+d+'" fill="#c6dfbf" stroke="#bbd4b5" stroke-width="2"/>';
+ const roads=compact?['M-5 45L120 127 272 121 530 206','M36 -10Q162 151 85 328T106 690','M300 -8Q224 149 282 306T246 680','M525 364Q348 369 270 471T-10 531','M-10 570L159 526 371 555 540 467','M372 -20L485 322 402 671']:['M-40 132 Q175 53 303 158 T567 126 T1000 127','M-20 380 Q151 408 300 338 T560 320 T1000 252','M115 -25 Q158 110 187 218 T124 550','M344 -20 Q307 121 365 239 T326 550','M618 -20 Q548 118 616 195 T674 540','M818 -35 Q769 165 829 315 T904 570','M-40 486 Q197 399 403 464 T996 444','M-40 41 L280 134 Q444 226 691 209 L997 291'];
+ const road=d=>'<path d="'+d+'" stroke="#c8c8bd" stroke-width="10" fill="none"/><path d="'+d+'" stroke="#fffefa" stroke-width="8" fill="none"/>';
+ out+=roads.map(road).join('');
+ const river=compact?'M-10 268Q15 260 92 321T217 308T373 269T554 273':'M-20 232 C117 188 155 239 261 296 S410 247 503 277 S681 421 752 328 S896 294 1000 355';
+ out+='<path d="'+river+'" stroke="#8bbfd9" stroke-width="42" fill="none"/><path d="'+river+'" stroke="#a6d7ee" stroke-width="39" fill="none"/>';
+ out+=(compact?['M62 367l58-93','M298 213l17 130','M450 225l-16 104']:['M244 344l42-88','M477 232l-6 87','M723 307l72 52','M81 174l23 91']).map(road).join('');
+ if(!compact)out+='<g font-size="13" font-weight="700" letter-spacing="3" fill="#7b857e"><text x="154" y="38">NORTH</text><text x="24" y="290">WEST</text><text x="391" y="176">CENTRAL</text><text x="884" y="154">EAST</text><text x="338" y="472">SOUTH</text></g>';
+ return out;
+}
+const plans=[streetPlan(false),streetPlan(true)];
+let angle=.51,zoom=1,view='city',timer=null;
+function cityMap(r){
+ const compact=!!phone?.matches;
+ const points=compact?compactPoints:coordinates,basemap=plans[+compact];
+ const h=r.frames[state.frame??r.frames.length-1].health;
+ let lines='',markers='';
+ for(const n of CITY){
+   const [x,y]=points[n.id],color=tone(h[n.id]),direct=r.direct.includes(n.id);
+   for(const dep of n.deps)for(const source of dep.providers){
+    const [a,b]=points[source.id];
+    if(h[source.id]===1||h[n.id]===1||direct)continue;
+    lines+='<path d="M'+a+' '+b+' L'+x+' '+y+'" fill="none" stroke="'+tone(h[source.id])+'" stroke-width="1.8" opacity=".64" stroke-dasharray="5 6" class="flow"/>';
+   }
+   const labelWidth=n.name.length*7.9+22;
+   markers+='<g class="pin" role="button" tabindex="0" data-node="'+n.id+'" aria-label="'+ESC(n.name+', '+status(h[n.id])+', '+cap(h[n.id])+' capacity')+'" transform="translate('+x+' '+y+')" style="color:'+color+'"><title>'+ESC(n.name)+' · '+status(h[n.id])+(direct?' · Direct outage':'')+'</title>'+
+    (direct?'<circle r="37" fill="currentColor" opacity=".10"/><circle class="halo" r="29" stroke="currentColor" fill="none"/>':'')+
+    '<circle r="23" fill="currentColor" opacity=".15"/><circle class="rim" r="20" fill="currentColor" stroke="#ffffff" stroke-width="3"/>'+
+    '<g transform="translate(-11 -11) scale(.92)" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+glyph(symbols[n.id])+'</g>'+
+    '<rect x="'+(-labelWidth/2)+'" y="25" width="'+labelWidth+'" height="24" rx="4" fill="#fffefa" stroke="#d9dbd1" opacity=".98"/><text text-anchor="middle" fill="#172821" y="42" font-size="15" font-weight="700">'+ESC(n.name)+'</text></g>';
+ }
+ return '<div class="city-scroll"><svg role="group" aria-label="Fictional city facilities" viewBox="0 0 '+(compact?'520 657':'970 520')+'"  style="width:'+zoom*100+'%">'+basemap+lines+markers+'</svg></div>';
+}
+function replayBar(r){
+ const index=state.frame??r.frames.length-1;
+ return '<div class="playbar">'+button('replay',timer?'Pause':'Replay','ghost',timer?'pause':'play',r.frames.length===1?'disabled':'')+
+ '<div class="track">'+r.frames.map((f,i)=>'<button data-action="frame" data-frame="'+i+'" class="'+(i<=index?'passed ':'')+(index===i?'now':'')+'" aria-label="View round '+i+'" title="Round '+i+'"></button>').join('')+'</div><span>Round '+index+' / '+(r.frames.length-1)+'</span></div><div class="round-note" aria-live="polite">'+(index===0?(r.direct.length?r.direct.length+' direct outages at the start of the simulation.':'All facilities are operational.'):'Round '+index+' affected '+r.frames[index].changed.map(id=>ESC(CITY.find(n=>n.id===id).name)).join(', ')+'.')+'</div>';
+}
+function mapPanel(r){
+ return '<section class="panel map-panel"><div class="map-top"><h2>City network</h2><div class="switch">'+
+ ['city','map','graph'].map(k=>button('switch',k==='city'?'3D city':k==='map'?'2D map':'Graph',view===k?'active':'','','data-view="'+k+'" aria-pressed="'+(view===k)+'"')).join('')+'</div></div>'+
+ '<div class="map-body">'+(view==='city'?cityScene(CITY,r,state.frame,!!phone?.matches,zoom,angle):view==='map'?cityMap(r):graph(r))+(view!=='graph'?'<div class="zoom">'+(view==='city'?button('rotate','↻','ghost','','aria-label="Change camera angle" title="Change camera angle"'):'')+button('in','+','ghost','','aria-label="Zoom in"')+button('out','−','ghost','','aria-label="Zoom out"')+'</div>':'')+'</div>'+
+ (view!=='graph'?'<div class="legend"><span><i class="dot operational-dot"></i>Operational</span><span><i class="dot degraded-dot"></i>Degraded</span><span><i class="dot offline-dot"></i>Offline</span><span><i class="ring-key"></i>Direct outage</span></div>':'')+replayBar(r)+'</section>';
+}
+function stopReplay(){clearInterval(timer);timer=null}
+function updateMap(){
+ const r=result(),prev=document.querySelector('.city-scroll,.graph-wrap');
+ const left=prev?.scrollLeft||0,top=prev?.scrollTop||0;
+ document.querySelector('.map-panel').outerHTML=mapPanel(r);
+ const next=document.querySelector('.city-scroll,.graph-wrap');
+ if(next){next.scrollLeft=left;next.scrollTop=top}
+}
+function play(){
+ if(timer){stopReplay();updateMap();return}
+ const end=result().frames.length-1;
+ if(state.frame===null||state.frame>=end)state.frame=0;
+ timer=setInterval(()=>{
+  state.frame++;
+  if(state.frame>=end)stopReplay();
+  updateMap();
+ },1500);
+ updateMap();
+}
+function stats(r){
+ const m=r.metrics;
+ const parts=[
+ ['Service capacity',cap(m.capacity),'Weighted across sectors','activity','teal'],
+ ['Affected facilities',m.affected+'<em> / '+CITY.length+'</em>',m.offline+' offline · '+m.degraded+' degraded','alert','amber'],
+ ['Indirect disruptions',m.indirect,m.direct+' direct '+(m.direct===1?'outage':'outages'),'graph','red'],
+ ['Critical sites affected',m.critical,'Criticality score ≥ 8','shield','purple']];
+ return '<div class="stat-grid">'+parts.map(([title,value,sub,symbol,color],i)=>'<section class="stat '+color+'"><div class="stat-top">'+title+'</div><div class="stat-value">'+value+'</div><small>'+sub+'</small>'+
+ '<div class="stat-art">'+icon(symbol)+'</div>'+'</section>').join('')+'</div>';
+}
+function overview(r){
+ return '<div class="page-head hero"><div><div class="edition">City resilience simulator</div><h1>'+ESC(state.scenario.name)+'</h1></div><div class="btn-group">'+button('go-risk','Risk lab','secondary','scenario')+button('challenge','Try the challenge','ghost featured','bolt')+button('go-recovery','Plan recovery','primary','recover')+'</div></div>'+
+ stats(r)+'<div class="workspace-grid home">'+mapPanel(r)+controls()+'</div><div class="split"><section class="panel">'+panelTitle('Sector health','Weighted service capacity by sector')+sectorChart(r)+'</section><section class="panel">'+panelTitle('Single-repair estimates','Ranked by service gain per unit of repair effort')+repairs(r)+button('go-recovery','Compare strategies','ghost full')+'</section></div>';
+}
+
+const tooltip=n=>ESC(n.name+' · '+n.sector);
+function graph(r,mode='dependency'){if(mode==='map')return cityMap(r)+'<div class="legend">Double rings mark direct outages. Dashed lines show disrupted supply.</div>';
+ const frame=state.frame===null?r.frames.at(-1):r.frames[Math.min(state.frame,r.frames.length-1)],health=frame.health;
+ const pos=n=>mode==='map'?districtPosition(n):{x:20+n.x*207,y:45+n.y*80};
+ const positions=Object.fromEntries(CITY.map(n=>[n.id,pos(n)]));const w=810,h=455;
+ const svg= '<svg viewBox="0 0 '+w+' '+h+'" role="group" aria-label="'+(mode==='map'?'Fictional infrastructure map':'Interactive infrastructure dependency graph')+'"><defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#6b879d"/></marker><pattern id="mapGrid" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" stroke="#253b50" stroke-width="1" fill="none"/></pattern></defs>'+
+ (mode==='map'?'<rect width="810" height="455" fill="#0e1e2b"/><rect width="810" height="455" fill="url(#mapGrid)"/><path d="M0 218 Q180 145 358 235 T810 220" fill="none" stroke="#23516c" stroke-width="36" opacity=".72"/><path d="M0 218 Q180 145 358 235 T810 220" fill="none" stroke="#387e9b" stroke-width="2" stroke-dasharray="5 7"/><path d="M50 80H730 M90 365H755 M240 30V420 M570 30V420" stroke="#33495b" stroke-width="8" fill="none" opacity=".55"/><text x="26" y="26" font-size="12" fill="#a8bfd2">FICTIONAL DISTRICT PLAN · NOT TO SCALE</text>':'<g font-size="11" font-weight="700" fill="#475a58" letter-spacing="1"><text x="20" y="24">SOURCE</text><text x="227" y="24">PROCESSING</text><text x="434" y="24">DISTRIBUTION</text><text x="641" y="24">ESSENTIAL SERVICES</text></g>')+
+ CITY.flatMap(n=>n.deps.flatMap(dep=>dep.providers.map(p=>{const a=positions[p.id],b=positions[n.id];const degraded=health[p.id]<1;const selected=n.id===state.selected||p.id===state.selected;const x1=a.x+154,y1=a.y+26,x2=b.x,y2=b.y+26;const d=mode==='map'?'M'+(a.x+77)+' '+(a.y+26)+' L'+(b.x+77)+' '+(b.y+26):'M'+x1+' '+y1+' C'+(x1+23)+' '+y1+' '+(x2-23)+' '+y2+' '+x2+' '+y2;return '<path d="'+d+'" fill="none" stroke="'+(degraded?'#ee817d':'#5a8393')+'" stroke-width="'+(selected?2.5:1.5)+'" stroke-opacity="'+(selected?.95:.48)+'" '+(p.cap===0.5?'stroke-dasharray="5 5"':'')+' marker-end="url(#arrow)"><title>'+ESC(CITY.find(m=>m.id===p.id).name+' supplies '+n.name+' ('+dep.label+(p.cap===0.5?', partial backup':'')+')')+'</title></path>';}))).join('')+
+ CITY.map(n=>{const {x,y}=positions[n.id],v=health[n.id],color=v===0?'#af2e21':v<1?'#875100':'#02644d',fill=v===0?'#fff0ec':v<1?'#fff3d6':'#e2f6ed',selected=n.id===state.selected;return '<g class="node" data-node="'+n.id+'" role="button" tabindex="0" aria-label="'+ESC(n.name+', '+status(v)+', '+cap(v)+' capacity')+'" transform="translate('+x+' '+y+')"><title>'+tooltip(n)+'</title><rect width="154" height="53" rx="8" fill="'+fill+'" stroke="'+(selected?'#184bc4':color)+'" stroke-width="'+(selected?2.2:1)+'"/><circle cx="13" cy="16" r="4" fill="'+color+'"/><text x="23" y="20" fill="#152421" font-size="12.5" font-weight="650">'+ESC(n.name)+'</text><text x="11" y="38" fill="'+color+'" font-size="11">'+status(v)+' '+cap(v)+'</text>'+(r.direct.includes(n.id)?'<rect x="126" y="28" width="20" height="17" rx="4" fill="#9b4955"/><text x="136" y="40" text-anchor="middle" font-size="9" fill="#fff">D</text>':'')+'</g>';}).join('')+'</svg>';
+ return '<div class="graph-wrap">'+svg+'</div><div class="legend"><span><i class="dot operational-dot"></i> Operational</span><span><i class="dot degraded-dot"></i> Degraded</span><span><i class="dot offline-dot"></i> Offline</span><span>D = direct outage</span><span>Dashed = partial backup</span></div>';
+}
+const mapCoordinates={grid:[34,40],plant:[225,40],reservoir:[34,120],clinic:[34,300],supplies:[33,380],pump:[420,40],tower:[420,120],network:[420,285],hospital:[420,370],backup:[638,40],bypass:[638,120],shelter:[638,300],bridge:[225,220],dispatch:[225,300],rescue:[225,380]};
+const districtPosition=n=>({x:mapCoordinates[n.id][0],y:mapCoordinates[n.id][1]});
+function sectorChart(r){return '<div>'+r.metrics.sectors.map(s=>'<div class="sector-row"><div class="sector-label"><i class="dot" style="background:'+sectorInk[s.name]+'"></i>'+s.name+'</div>'+bar(s.capacity,s.capacity===0?'var(--red)':s.capacity<1?'var(--amber)':'var(--teal)')+'<b>'+cap(s.capacity)+'</b></div>').join('')+'</div>';}
+function repairs(r){const a=compareRepairs(CITY,state.scenario.outages);return a.length?a.slice(0,4).map((x,i)=>'<div class="repair-row"><span class="rank">'+(i+1)+'</span><div class="repair-copy"><strong>'+ESC(x.name)+'</strong><small>'+x.effort+' effort '+(x.effort===1?'unit':'units')+' · '+x.improved.length+(x.improved.length===1?' facility':' facilities')+' improved</small></div><span class="repair-gain">'+gain(x.gain)+'</span></div>').join(''):'<p class="empty">No direct outages to restore.</p>';}
+function controls(){return '<section class="panel controls-panel">'+panelTitle('Scenario settings','',button('reset','Reset','ghost','reset'))+'<div class="control-field"><label for="preset">Scenario</label><select id="preset">'+scenarios().map(p=>'<option value="'+ESC(p.id)+'" '+(p.id===state.scenario.id?'selected':'')+'>'+ESC(p.name)+'</option>').join('')+'</select><p class="scenario-info">'+ESC(state.scenario.description)+'</p></div><div class="hr"></div><div class="two-line"><h3>Direct outages</h3><span class="tag offline" id="draft-count">'+state.draft.length+' selected</span></div><div class="list-scroll check-list">'+CITY.map(n=>'<label class="check-row"><input type="checkbox" data-outage="'+n.id+'" '+(state.draft.includes(n.id)?'checked':'')+'><span>'+ESC(n.name)+'</span><span class="sector">'+ESC(n.sector)+'</span></label>').join('')+'</div><div class="hr"></div>'+button('run','Run simulation','primary full','play')+'<div class="btn-group" style="margin-top:9px">'+button('save','Save scenario','ghost full')+'</div><p class="section-note">Select direct outages, then run to update the network.</p></section>';}
+function inspector(r){
+ const n=CITY.find(n=>n.id===state.selected)||CITY[0],health=r.health[n.id],reason=explain(CITY,r,n.id),downstream=CITY.filter(x=>x.deps.some(g=>g.providers.some(p=>p.id===n.id)));
+ return '<section class="panel inspector">'+panelTitle('Facility detail','Final state after propagation')+'<div class="facility-top"><span class="tag" style="color:'+(sectorInk[n.sector]||'#29463b')+'">'+ESC(n.sector)+'</span>'+badge(health)+'</div><h2 style="margin-top:12px">'+ESC(n.name)+'</h2><p class="small">'+ESC(n.district)+' district · '+ESC(n.description)+'</p><div class="big-health '+(health===0?'red':health<1?'amber':'green')+'">'+cap(health)+'</div>'+bar(health,health===0?'var(--red)':health<1?'var(--amber)':'var(--teal)')+'<div class="details-grid"><div class="detail"><small>Criticality weight</small><strong>'+n.weight+' / 10</strong></div><div class="detail"><small>Repair effort</small><strong>'+n.effort+(n.effort===1?' unit':' units')+'</strong></div></div><h3>Why this status?</h3>'+(r.direct.includes(n.id)?'<div class="callout"><strong>Direct outage</strong> registered by the scenario.</div>':!reason.length?'<p class="section-note">Independent source; no upstream dependencies in this model.</p>':reason.map(g=>'<div class="reason"><div class="reason-title"><span>'+ESC(g.label)+'</span><span class="'+(g.value===0?'red':g.value<1?'amber':'green')+'">'+cap(g.value)+'</span></div>'+g.items.map(p=>'<p>'+ESC(p.name)+' — '+cap(p.v)+(p.cap<1?' (backup cap)':'')+'</p>').join('')+'</div>').join(''))+'<h3 style="margin-top:15px">Direct downstream dependents</h3><p class="section-note">'+(downstream.length?downstream.map(x=>ESC(x.name)).join(', '):'No downstream facilities in this model.')+'</p><div class="btn-group" style="margin-top:15px">'+(r.direct.includes(n.id)?button('restore-one','Restore direct outage','primary','','data-id="'+n.id+'"'):button('damage-one','Register direct outage','danger','','data-id="'+n.id+'"'))+'</div></section>';
+}
+
+function graphPage(r,mode='dependency'){const currentFrame=state.frame===null?r.frames.length-1:Math.min(state.frame,r.frames.length-1);return pagehead(mode==='map'?'Infrastructure map':'Dependency graph',mode==='map'?'A schematic district plan of the fictional city. Select an asset to understand service impacts.':'Trace cascading outages round by round. Select a facility to inspect the logic behind its status.',button('go-overview','Manage outages','secondary'))+stats(r)+'<div class="workspace-grid"><section class="panel">'+panelTitle(mode==='map'?'Fictional city layout':'Live network state',mode==='map'?'Schematic only, not a geographic navigation map.':'Each arrow points from provider to dependent facility.')+graph(r,mode)+'<div class="hr"></div><div class="two-line" style="margin-bottom:10px"><h3>Propagation timeline</h3><span class="tag">Round '+currentFrame+' / '+(r.frames.length-1)+'</span></div><div class="timeline">'+r.frames.map((f,i)=>'<button class="'+(i===currentFrame?'active':'')+'" data-action="frame" data-frame="'+i+'">'+(i===0?'Direct':i===r.frames.length-1?'Round '+i+' · Final':'Round '+i)+'</button>').join('')+'</div><p class="section-note">'+(currentFrame===0?'Direct outages form the initial state.':r.frames[currentFrame].changed.map(id=>ESC(CITY.find(n=>n.id===id).name)).join(', ')+' changed status in this round.')+' Inspector and KPI summaries show the final state.</p></section>'+inspector(r)+'</div><section class="panel section-gap">'+panelTitle('Critical-node analysis','Isolated failure sensitivity from the healthy baseline; ranked by weighted service-capacity loss.')+criticalTable()+'</section>';}
+function criticalTable(){return '<div class="table-wrap"><table><thead><tr><th>Facility</th><th>Sector</th><th>Capacity loss</th><th>Facilities affected</th><th>Indirect</th></tr></thead><tbody>'+criticalNodes(CITY).map(x=>'<tr><td>'+ESC(x.name)+'</td><td>'+ESC(CITY.find(n=>n.id===x.id).sector)+'</td><td class="num red">'+(x.loss*100).toFixed(1)+' pts</td><td class="num">'+x.affected+'</td><td class="num">'+x.indirect+'</td></tr>').join('')+'</tbody></table></div>';}
+const facility=id=>CITY.find(n=>n.id===id);
+const namesOf=ids=>ids.map(id=>ESC(facility(id).name)).join(' + ')||'No repairs';
+const precision=v=>(100*v).toFixed(1)+'%';
+let picks=[],revealed=false,undo=null;
+function clearTrial(){picks=[];revealed=false}
+function challenge(){
+ const exercise=PRESETS.find(p=>p.id==='challenge');
+ selectScenario(exercise);
+ if(state.page!=='recovery')location.hash='recovery';
+}
+function scoreboard(r,exact,greedy,baseline,personal){
+ const rows=[['Starting capacity',r.metrics.capacity,0,[],'#627280'],
+  ['Lowest effort first',baseline.end,baseline.used,baseline.steps.map(x=>x.id),'#4766aa'],
+  ['Greedy',greedy.end,greedy.used,greedy.steps.map(x=>x.id),'#7961ac']];
+ if(personal)rows.push(['Your plan',personal.metrics.capacity,effort(picks),picks,'#ae6610']);
+ rows.push(['Best affordable set',exact.end,exact.used,exact.best,'#08715a']);
+ const gap=exact.end-greedy.end;
+ return '<div class="scores">'+rows.map(([label,v,cost,ids,color])=>
+  '<div class="score"><div><strong>'+label+'</strong><b style="color:'+color+'">'+precision(v)+'</b></div>'+bar(v,color)+
+  (label==='Starting capacity'?'':'<p>'+namesOf(ids)+' · '+cost+' effort used</p>')+'</div>').join('')+'</div>'+
+  '<div class="callout"><strong>'+ (gap>1e-9?gain(gap)+' over greedy':'Greedy matches the best capacity')+'</strong> · '+exact.checked+' affordable '+(exact.checked===1?'set':'sets')+' evaluated, including no repairs.</div>'+
+  (personal?'<p class="verdict">'+(Math.abs(personal.metrics.capacity-exact.end)<1e-9?'Your plan achieved the highest available capacity.':'Your plan finished '+((exact.end-personal.metrics.capacity)*100).toFixed(1)+' points below the best capacity.')+'</p>':'');
+}
+function effort(ids){return ids.reduce((sum,id)=>sum+facility(id).effort,0)}
+function lab(r){
+ const exact=optimize(CITY,r.direct,state.budget),greedy=recoveryPlan(CITY,r.direct,state.budget),baseline=recoveryPlan(CITY,r.direct,state.budget,'baseline');
+ const isGame=state.scenario.id==='challenge'&&!undo&&r.direct.length===3&&PRESETS.find(p=>p.id==='challenge').outages.every(x=>r.direct.includes(x));
+ const visible=!isGame||revealed;
+ const used=effort(picks),left=state.budget-used;
+ const person=revealed?simulate(CITY,r.direct.filter(id=>!picks.includes(id))):null;
+ const options=r.direct.map(id=>{
+   const n=facility(id),on=picks.includes(id);
+   return '<button class="choice '+(on?'chosen':'')+'" data-action="pick" data-id="'+id+'" aria-pressed="'+on+'" '+(!on&&n.effort>left?'disabled':'')+'><i>'+ (on?'✓':'+')+'</i><span>'+ESC(n.name)+'</span><b>'+n.effort+(n.effort===1?' unit':' units')+'</b></button>';
+ }).join('');
+ const improved=CITY.filter(n=>exact.final.health[n.id]>r.health[n.id]);
+ const delta=exact.end-baseline.end;
+ const why=improved.map(n=>'<div class="change"><span>'+ESC(n.name)+'</span><span>'+cap(r.health[n.id])+' → <b>'+cap(exact.final.health[n.id])+'</b></span></div>').join('');
+ return pagehead(isGame?'Recovery challenge':'Recovery planner','Choose repairs under a fixed budget. Maximize the city’s weighted service capacity.',
+ button('go-overview','Overview','ghost')+(isGame?'':button('go-risk','Risk lab','secondary','scenario')+button('challenge','Try the challenge','secondary','play')))+
+ (undo?'<div class="callout two-line"><span>Applied '+namesOf(undo.ids)+'. Capacity changed from '+precision(undo.before)+' to '+precision(r.metrics.capacity)+'.</span>'+button('undo','Undo plan','ghost','reset')+'</div>':'')+
+ '<div class="lab"><section class="panel">'+panelTitle(state.scenario.name,'Select the facilities you would repair together.')+
+ '<div class="control-field"><label for="budget">Effort budget <strong id="budget-label">'+state.budget+' units</strong></label><input type="range" min="0" max="20" id="budget" value="'+state.budget+'" aria-label="Recovery budget"></div>'+
+ '<div class="allowance"><strong>'+left+' units left</strong><span>'+used+' of '+state.budget+' used</span></div>'+bar(state.budget?used/state.budget:0)+
+ '<div class="choices">'+(options||'<p>All services are available. Choose an outage on Overview to start again.</p>')+'</div>'+
+ (options?button('reveal',isGame&&!revealed?'Reveal results':'Compare my plan','primary full','activity'):'')+
+ '<p class="section-note">Each repair costs a fixed number of effort units. A repaired facility can still depend on a disrupted service.</p>'+
+ (isGame?'<p class="callout">The river crossing remains open. The local microgrid can keep some services running at half capacity. Check the network before you choose.</p>':'')+
+ '</section><section class="panel best">'+panelTitle(visible?'Service capacity by plan':'Can you beat the greedy plan?',visible?'All plans start from the same outages and budget.':'Choose a repair set, then reveal the comparison.')+
+ (visible?scoreboard(r,exact,greedy,baseline,person)+
+ '<div class="btn-group">'+button('apply-plan','Apply best set','primary','check',exact.best.length?'':'disabled')+(revealed&&picks.length?button('mine','Apply my plan','secondary'):'')+'</div>'+
+ '<p class="section-note">'+(delta>1e-9?gain(delta)+' advantage over lowest effort first. ':'')+'The search maximizes final weighted capacity and breaks ties by lower effort. Repair order and elapsed time are outside this model.</p>':
+ '<div class="blind"><div class="dial" style="--arc:'+r.metrics.capacity*360+'deg"><strong>'+precision(r.metrics.capacity)+'</strong></div><h3>Starting service capacity</h3><p>'+r.metrics.affected+' of '+CITY.length+' facilities affected</p></div>')+
+ '</section></div>'+
+ (visible?'<div class="split"><section class="panel">'+panelTitle('What the best set changes',improved.length+' facilities improve after the selected repairs.')+(why||'<p>No further improvement within this budget.</p>')+'</section><section class="panel">'+panelTitle('Why these plans differ','How the simulator evaluates the options')+
+ '<p>Greedy chooses the biggest immediate gain per effort unit, then checks again. Exact search tests every affordable set together.</p>'+
+ (isGame&&state.budget===4?'<p class="callout">The microgrid offers a strong first gain. Repairing it leaves too little budget for the main supply. Restoring the main supply alone brings more dependent services back to full capacity.</p>':'')+
+ button('report','Download analysis','ghost','download')+'</section></div>':'');
+}
+function applySet(ids){
+ const r=result(),cost=effort(ids);if(!ids.length||cost>state.budget||!ids.every(id=>r.direct.includes(id)))return;
+ undo={scenario:clone(state.scenario),budget:state.budget,before:r.metrics.capacity,ids:[...ids]};
+ state.scenario={...state.scenario,description:'Remaining outages after simulated repairs.',outages:r.direct.filter(id=>!ids.includes(id))};
+ state.budget-=cost;state.draft=[...state.scenario.outages];state.frame=null;clearTrial();render();
+ window.scrollTo({top:0,behavior:'instant'});
+}
+function scenariosPage(r){return pagehead('Scenario manager','Choose a ready-made exercise or save your current simulation locally.',button('save','Save current scenario','primary','plus'))+'<div class="three-col">'+scenarios().map(p=>'<section class="scenario-card '+(p.id===state.scenario.id?'current':'')+'"><div class="two-line"><span class="tag">'+(p.id.startsWith('custom-')?'Saved locally':'Preset')+'</span>'+(p.id===state.scenario.id?'<span class="small teal">Selected</span>':'')+'</div><h2>'+ESC(p.name)+'</h2><p>'+ESC(p.description)+'</p><div class="details-grid"><div class="detail"><small>Direct outages</small><strong>'+p.outages.length+'</strong></div><div class="detail"><small>Effort budget</small><strong>'+p.budget+'</strong></div></div><div class="btn-group">'+button('load','Load scenario','secondary','','data-id="'+ESC(p.id)+'"')+(p.id.startsWith('custom-')?button('delete','Delete','danger','','data-id="'+ESC(p.id)+'"'):'')+'</div></section>').join('')+'</div><section class="panel">'+panelTitle('Custom scenario editor','Adjust the direct-outage checklist, run it and save it under your own name.')+controls().replace('<section class="panel controls-panel">','<div class="controls-panel">').replace('</section>','</div>')+'</section>';}
+function reports(r){const exact=optimize(CITY,r.direct,state.budget),a=recoveryPlan(CITY,r.direct,state.budget),b=recoveryPlan(CITY,r.direct,state.budget,'baseline');return pagehead('Simulation report','A reproducible summary of the current scenario and recovery comparison.',button('csv','CSV','secondary','download')+button('report','JSON','secondary','download')+button('print','Print / PDF','primary','reports'))+'<div class="print-only"><h2>ResiliGraph — '+ESC(state.scenario.name)+'</h2><p>Synthetic simulation, not real emergency guidance.</p></div>'+stats(r)+'<div class="split"><section class="panel">'+panelTitle('Incident summary',state.scenario.name)+'<p>'+ESC(state.scenario.description)+'</p><div class="hr"></div><h3>Registered direct outages</h3><p class="section-note">'+(r.direct.map(id=>ESC(CITY.find(n=>n.id===id).name)).join(', ')||'None')+'</p><div class="hr"></div><h3>Recovery comparison</h3><p class="section-note">Budget: '+state.budget+' effort units. Best set '+precision(exact.end)+' ('+namesOf(exact.best)+'). Greedy '+precision(a.end)+' vs lowest-effort baseline '+precision(b.end)+'.</p><p class="section-note">Greedy sequence: '+(a.steps.map(x=>ESC(x.name)).join(' → ')||'No affordable repairs')+'</p><p class="section-note">Model uses relative service weights and three discrete service states.</p></section><section class="panel">'+panelTitle('Sector health','Weighted service capacity')+sectorChart(r)+'</section></div><section class="panel section-gap">'+panelTitle('Facility status register','All facilities, direct and indirect effects.')+'<div class="table-wrap"><table><thead><tr><th>Facility</th><th>Sector</th><th>District</th><th>Capacity</th><th>Status</th><th>Direct outage</th></tr></thead><tbody>'+CITY.map(n=>'<tr><td>'+ESC(n.name)+'</td><td>'+ESC(n.sector)+'</td><td>'+ESC(n.district)+'</td><td class="num">'+cap(r.health[n.id])+'</td><td>'+badge(r.health[n.id])+'</td><td>'+(r.direct.includes(n.id)?'Yes':'No')+'</td></tr>').join('')+'</tbody></table></div></section>';}
+let backend=null,key='',recent=[],risk=null,running=false,progress=0,notice='',where='',verified=null;
+const riskInput={chance:60,seed:42};
+const settings=()=>({...riskInput,outages:[...state.scenario.outages],budget:state.budget});
+const online=()=>location.protocol==='https:'||location.protocol==='http:';
+const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+const headersForRun=()=>({'X-Workspace':key,'Content-Type':'application/json'});
+async function api(path,method='GET',config){
+ const response=await fetch('/api/'+path,{method,headers:headersForRun(),body:config?JSON.stringify(config):undefined,cache:'no-store',signal:AbortSignal.timeout(20000)});
+ if(!response.ok)throw Error('API unavailable');
+ return response;
+}
+async function connect(){
+ if(!online())return;
+ try{
+  if(!key){
+   try{key=localStorage.getItem('rg.v5.key')||''}catch{}
+   if(!/^[a-f0-9]{64}$/.test(key)){
+    key=Array.from(crypto.getRandomValues(new Uint8Array(32)),n=>n.toString(16).padStart(2,'0')).join('');
+    try{localStorage.setItem('rg.v5.key',key)}catch{}
+   }
+  }
+  const check=await (await api('health')).json();
+  if(check.version!==5)throw Error();
+  backend=check;
+  recent=await (await api('history')).json();
+ }catch{backend=null}
+ if(state.page==='risk'&&!running)render();
+}
+async function verifySimulation(){
+ verified=null;
+ if(!online())return;
+ const config=settings();
+ try{
+  if(!backend)await connect();
+  if(!backend)throw Error();
+  const data=await (await api('simulate','POST',config)).json();
+  if(same(config.outages,state.scenario.outages)&&state.page==='overview'){
+   verified=data;render();showToast('Server simulation complete · '+data.metrics.affected+' affected facilities');
+  }
+ }catch{showToast('Simulation ran locally. Server unavailable.')}
+}
+const valuePct=n=>(n*100).toFixed(1)+'%';
+const riskNames=ids=>ids.map(id=>CITY.find(n=>n.id===id).name).join(', ')||'None';
+function riskPage(){
+ const x=risk&&same(risk.config.outages,state.scenario.outages)&&risk.config.budget===state.budget&&risk.config.seed===riskInput.seed&&risk.config.chance===riskInput.chance?risk:null;
+ const p=x?.protection;
+ const input=(id,label,value,max)=>'<label>'+label+'<input type="number" id="risk-'+id+'" min="0" step="1" max="'+max+'" value="'+value+'" required></label>';
+ return pagehead('Risk lab','Test how a disruption could spread across the city.',button('go-overview','Edit outages'))+
+ '<div class="risk-grid"><section class="panel risk-form"><h2>'+ESC(state.scenario.name)+'</h2><p>Exposed facilities · '+ESC(riskNames(state.scenario.outages))+'</p><form id="trial-form"><fieldset '+(running?'disabled':'')+'>'+
+ input('chance','Independent outage chance per site (%)',riskInput.chance,100)+input('budget','Repair budget (effort units)',state.budget,20)+input('seed','Random seed',riskInput.seed,4294967295)+
+ '<button class="primary full" type="submit">'+(running?'Running trials…':'Run 1,000 trials')+'</button></fieldset></form><p role="status" id="run-status">'+(running?progress+' / 1,000 trials':ESC(notice||(backend?'Connected · '+backend.storage+' history':'Local mode · history unavailable')))+'</p><small>Only exposed sites receive random direct damage. Other sites can fail through dependencies. Reuse the seed to repeat a run. These are hypothetical probabilities.</small></section>'+
+ '<section class="panel risk-output">'+(x?'<div class="two-line"><h2>Trial results</h2>'+button('risk-pdf','PDF','secondary','download')+'</div><p>'+ESC(where)+' · Seed '+x.config.seed+' · '+x.config.chance+'% chance per site</p>'+
+ '<div class="risk-summary"><div>Mean service<strong>'+valuePct(x.mean)+'</strong></div><div>Chance of service below 50%<strong>'+valuePct(x.below)+'</strong></div></div>'+
+ '<div class="callout">'+(p?'<strong>Protect '+ESC(p.name)+'</strong> for an estimated '+(p.gain*100).toFixed(1)+' percentage point gain in mean service. Best single option within budget at '+p.effort+' effort units.':'No affordable single protection improves these trials.')+' Protection blocks direct damage and costs the same as repair in this model.</div>'+
+ '<h3>With all exposed sites down</h3><p>Repair '+ESC(riskNames(x.exact.best))+'. Optimal service '+valuePct(x.exact.end)+' vs. greedy '+valuePct(x.greedy.end)+' across '+x.exact.checked+' affordable repair sets.</p>'+
+ '<h3>Facility risk across trials</h3><table><thead><tr><th>Facility</th><th>Offline</th><th>Affected</th></tr></thead><tbody>'+x.risks.map(n=>'<tr><td>'+ESC(n.name)+'</td><td>'+valuePct(n.offline)+'</td><td>'+valuePct(n.affected)+'<div class="mini-bar"><div style="height:100%;background:#2049cd;width:'+100*n.affected+'%"></div></div></td></tr>').join('')+'</tbody></table><p>Affected includes partial and complete outages.</p>':
+ '<div class="edition">Monte Carlo simulation</div><h2>Where would prevention help most?</h2><p>Run the same disaster 1,000 times with different combinations of damage. Compare each trial with a version where one facility is protected.</p><h3>Current service if every exposed site fails</h3><div class="risk-base">'+valuePct(result().metrics.capacity)+'</div>'+sectorChart(result()))+'</section></div>'+
+ '<section class="panel risk-history"><div class="two-line"><h2>Recent runs</h2>'+(recent.length?button('risk-clear','Clear history'):online()?button('risk-sync','Refresh'):'')+'</div><p>Last 20 server runs for this browser. Load a run to repeat its settings.</p>'+recent.map((v,i)=>'<div class="history-row"><div><b>'+ESC(riskNames(v.config.outages))+'</b><br>'+ESC(new Date(v.created).toLocaleString())+' · Seed '+v.config.seed+' · '+v.config.chance+'% · Budget '+v.config.budget+' · Mean '+valuePct(v.mean)+'</div>'+button('risk-load','Load','secondary','','data-index="'+i+'"')+'</div>').join('')+'</section>';
+}
+async function remoteAnalysis(config){
+ const receive=m=>{
+  if(m.error)throw Error();
+  if(m.progress){
+   progress=m.progress;
+   if(state.page==='risk')document.querySelector('#run-status').textContent=progress+' / 1,000 trials';
+  }
+  return m.result;
+ };
+ if(backend.transport==='websocket')return new Promise((resolve,reject)=>{
+  const socket=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/api/live');
+  const timeout=setTimeout(()=>{reject(Error());socket.close()},20000);
+  socket.onopen=()=>socket.send(JSON.stringify({config,key}));
+  socket.onmessage=e=>{try{const data=receive(JSON.parse(e.data));if(data)resolve(data)}catch{reject(Error())}};
+  socket.onclose=()=>{clearTimeout(timeout);reject(Error())};
+  socket.onerror=()=>reject(Error());
+ });
+ const response=await api('analysis','POST',config);
+ const reader=response.body.pipeThrough(new TextDecoderStream()).getReader();
+ let tail='',output;
+ for(;;){
+  const {value,done}=await reader.read();if(done)break;
+  const lines=(tail+value).split('\n');tail=lines.pop();
+  for(const line of lines)output=receive(JSON.parse(line))||output;
+ }
+ if(!output)throw Error();
+ return output;
+}
+async function runTrials(){
+ if(running)return;
+ riskInput.chance=Number(document.querySelector('#risk-chance').value);
+ riskInput.seed=Number(document.querySelector('#risk-seed').value);
+ const budget=Number(document.querySelector('#risk-budget').value);
+ if(state.budget!==budget){state.budget=budget;clearTrial()}
+ const config=settings();
+ running=true;progress=0;notice='';risk=null;render();
+ try{
+  if(!backend)await connect();
+  if(!backend)throw Error();
+  risk=await remoteAnalysis(config);where='Server · '+backend.storage;
+  notice='Saved to server history';
+  try{recent=await (await api('history')).json()}catch{notice='Run complete. Refresh to load history.'}
+ }catch{
+  backend=null;where='Local calculation';notice='Local result · server save unconfirmed';
+  risk=analyze(config);
+ }finally{running=false;if(state.page==='risk')render()}
+}
+async function riskAction(action,btn){
+ if(action==='risk-sync')return connect();
+ if(action==='risk-load'){
+  const {chance,seed,budget,outages}=recent[Number(btn.dataset.index)].config;
+  Object.assign(riskInput,{chance,seed});risk=null;notice='Settings loaded';
+  selectScenario({id:'history',name:'Saved run',description:'Loaded from risk history.',budget,outages});return;
+ }
+ if(action==='risk-clear'&&window.confirm('Delete this browser’s saved analysis history?')){
+  try{recent=await (await api('history','DELETE')).json();notice='History cleared';render()}catch{showToast('Could not clear history')}
+ }
+ if(action==='risk-pdf'&&risk){
+  const snapshot=risk;
+  let file;
+  try{if(!backend)throw Error();file=await (await api('report','POST',snapshot.config)).blob()}catch{file=new Blob([makePDF(snapshot)],{type:'application/pdf'})}
+  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download='ResiliGraph.pdf';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+ }
+}
+
+function render(){
+ stopReplay();
+ const r=result(),p=state.page;document.querySelector('#crumb').textContent=pages.find(x=>x[0]===p)[1];
+ nav.innerHTML=pages.map(([id,label,ico])=>'<a class="nav-link '+(p===id?'active':'')+'" href="#'+id+'" '+(p===id?'aria-current="page"':'')+'>'+icon(ico)+ESC(label)+'</a>').join('');
+ root.innerHTML='<div class="page">'+(p==='risk'?riskPage():p==='graph'?graphPage(r):p==='map'?graphPage(r,'map'):p==='recovery'?lab(r):p==='scenarios'?scenariosPage(r):p==='reports'?reports(r):overview(r))+'</div>';
+}
+function exportData(format){
+ const r=result(),a=recoveryPlan(CITY,r.direct,state.budget),b=recoveryPlan(CITY,r.direct,state.budget,'baseline');
+ let data,mime,ext;const safeCell=x=>'"'+String(x).replace(/"/g,'""')+'"';
+ if(format==='csv'){data=[['Facility','Sector','District','Health percent','Status','Direct outage','Criticality weight','Repair effort'],...CITY.map(n=>[n.name,n.sector,n.district,pct(r.health[n.id]),status(r.health[n.id]),r.direct.includes(n.id)?'Yes':'No',n.weight,n.effort])].map(row=>row.map(safeCell).join(',')).join('\r\n');mime='text/csv';ext='csv';}
+ else{data=JSON.stringify({project:'ResiliGraph',simulationOnly:true,generatedAt:new Date().toISOString(),scenario:{...state.scenario,budget:state.budget},budget:state.budget,model:{states:[0,.5,1],criticality:'Relative weights; not population',dependencyRule:'OR within each provider group; AND across groups; partial backup caps service at 0.5',recovery:'Compare exact affordable subsets by weighted capacity, greedy gain per effort, and cheapest first'},facilities:CITY,result:r,comparison:{exact:optimize(CITY,r.direct,state.budget),greedy:a,baseline:b},criticalNodes:criticalNodes(CITY)},null,2);mime='application/json';ext='json';}
+ const blob=new Blob([data],{type:mime});const url=URL.createObjectURL(blob),aEl=document.createElement('a');aEl.href=url;aEl.download='resiligraph-simulation.'+ext;document.body.append(aEl);aEl.click();aEl.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);showToast('Simulation '+ext.toUpperCase()+' exported.');
+}
+function showDialog(kind){
+ if(kind==='save'){document.querySelector('#dialog-content').innerHTML='<button type="button" class="ghost icon-btn dialog-close" data-action="close" aria-label="Close">×</button><h2>Save current scenario</h2><p>Store the current direct outages and recovery budget on this device.</p><form id="save-form"><div class="control-field"><label for="scenario-name">Scenario name</label><input type="text" id="scenario-name" name="name" maxlength="70" required placeholder="Enter scenario name"></div><div class="btn-group"><button class="primary" type="submit">Save scenario</button><button class="ghost" type="button" data-action="close">Cancel</button></div></form>';dialog.showModal();dialog.querySelector('input').focus();}
+ else{document.querySelector('#dialog-content').innerHTML='<button type="button" class="ghost icon-btn dialog-close" data-action="close" aria-label="Close">×</button><h2>How the model works</h2><p>ResiliGraph is a fictional city simulation for HACKDAY 2.0 DIS04. It is not real emergency advice.</p><ul class="model-points"><li>Each facility has three possible service levels: 0%, 50% and 100%.</li><li>Alternative providers use the maximum available capacity, with backup caps. Essential dependency groups use the minimum.</li><li>Repeated synchronous updates propagate disruption until statuses stabilize. Recovery recomputes from direct damage.</li><li>Weighted service capacity uses synthetic relative weights, not people, probability or actual throughput.</li><li>Exact search compares every affordable repair set. Greedy recovery ranks marginal capacity gain per effort and recomputes after repair. The baseline picks lowest effort first.</li></ul><button class="primary" type="button" data-action="close">Understood</button>';dialog.showModal();}
+}
+document.addEventListener('click',e=>{
+ const node=e.target.closest('[data-node]');if(node){state.selected=node.dataset.node;if(state.page==='overview'){
+  stopReplay();updateMap();
+  document.querySelector('#dialog-content').innerHTML='<button class="ghost icon-btn dialog-close" data-action="close" aria-label="Close">×</button>'+inspector(result());
+  dialog.showModal();
+ }else{render();const el=root.querySelector('[data-node="'+state.selected+'"]');el?.focus({preventScroll:true});}return;}
+ const btn=e.target.closest('[data-action]');if(!btn||btn.disabled)return;
+ const action=btn.dataset.action;
+ if(action.startsWith('risk-')){riskAction(action,btn);return}
+ if(action==='challenge'){challenge();window.scrollTo({top:0,behavior:'instant'});return}
+ if(action==='pick'){
+  const id=btn.dataset.id;
+  if(!state.scenario.outages.includes(id))return;
+  if(picks.includes(id))picks=picks.filter(x=>x!==id);
+  else if(effort(picks)+facility(id).effort<=state.budget)picks.push(id);
+  revealed=false;render();root.querySelector('[data-id="'+id+'"]')?.focus({preventScroll:true});return;
+ }
+ if(action==='reveal'){revealed=true;render();root.querySelector('.best')?.scrollIntoView?.({block:'start'});return}
+ if(action==='mine'){applySet(picks);return}
+ if(action==='undo'&&undo){const snapshot=undo;selectScenario({...snapshot.scenario,budget:snapshot.budget});return}
+ if(['run','restore-one','damage-one'].includes(action)){clearTrial();undo=null}
+ 
+ if(action==='rotate'){angle=angle===.51?-.51:angle===-.51?.16:.51;updateMap();return}
+ if(action==='switch'){view=btn.dataset.view;updateMap();return}
+ if(action==='replay'){play();return}
+ if(action==='in'||action==='out'){
+  const scroller=document.querySelector('.city-scroll'),old=scroller.scrollWidth;
+  const cx=(scroller.scrollLeft+scroller.clientWidth/2)/old,cy=(scroller.scrollTop+scroller.clientHeight/2)/scroller.scrollHeight;
+  zoom=Math.min(2.5,Math.max(1,zoom+(action==='in'?.5:-.5)));updateMap();
+  const el=document.querySelector('.city-scroll');el.scrollLeft=el.scrollWidth*cx-el.clientWidth/2;el.scrollTop=el.scrollHeight*cy-el.clientHeight/2;return
+ }
+ if(action.startsWith('go-')){location.hash=action.slice(3);return;}
+ if(action==='run'){state.scenario={...state.scenario,outages:[...state.draft],description:scenarios().find(p=>p.id===state.scenario.id&&JSON.stringify(p.outages)===JSON.stringify(state.draft))?.description||'Custom outage configuration based on this scenario.'};state.frame=null;state.applied=[];render();verifySimulation();showToast('Simulation complete. '+result().metrics.indirect+' indirect disruptions calculated.');}
+ else if(action==='reset'){selectScenario(PRESETS.at(-1));showToast('Healthy baseline loaded.');}
+ else if(action==='save'||action==='help'){
+  if(action==='save'&&JSON.stringify([...state.draft].sort())!==JSON.stringify([...state.scenario.outages].sort())){showToast('Run the simulation before saving your changes.');return}
+  showDialog(action);
+ }
+ else if(action==='close')dialog.close();
+ else if(action==='load'){const s=scenarios().find(x=>x.id===btn.dataset.id);if(s){selectScenario(s);location.hash='overview';showToast(s.name+' loaded.');}}
+ else if(action==='delete'){state.saved=state.saved.filter(x=>x.id!==btn.dataset.id);const ok=saveLocal();if(state.scenario.id===btn.dataset.id)selectScenario(PRESETS[0]);else render();showToast(ok?'Scenario deleted.':'Removed for this session; local storage unavailable.');}
+ else if(action==='frame'){if(Number.isFinite(+btn.dataset.frame)){state.frame=+btn.dataset.frame;render();root.querySelector('[data-frame="'+state.frame+'"]')?.focus({preventScroll:true});}}
+ else if(action==='restore-one'||action==='damage-one'){if(dialog.open)dialog.close();const id=btn.dataset.id;if(!CITY.some(n=>n.id===id))return;state.scenario={...state.scenario,description:"Custom outage configuration. Results reflect the active facility selection.",outages:action==='restore-one'?state.scenario.outages.filter(x=>x!==id):[...new Set([...state.scenario.outages,id])]};state.draft=[...state.scenario.outages];state.frame=null;render();showToast(action==='restore-one'?'Restoration simulated.':'Direct outage registered.');}
+ else if(action==='apply-plan'){applySet(optimize(CITY,state.scenario.outages,state.budget).best);}
+ else if(action==='report')exportData('json');else if(action==='csv')exportData('csv');else if(action==='print')window.print();
+});
+document.addEventListener('keydown',e=>{const node=e.target.closest('[data-node]');if(node&&(e.key==='Enter'||e.key===' ')){e.preventDefault();node.dispatchEvent(new MouseEvent('click',{bubbles:true}));}});
+document.addEventListener('change',e=>{
+ if(e.target.id==='preset'){const p=scenarios().find(x=>x.id===e.target.value);if(p){selectScenario(p);showToast(p.name+' loaded.');}}
+ else if(e.target.dataset.outage){const id=e.target.dataset.outage;state.draft=e.target.checked?[...new Set([...state.draft,id])]:state.draft.filter(x=>x!==id);document.querySelector('#draft-count').textContent=state.draft.length+' selected';}
+ else if(e.target.id==='budget'){clearTrial();state.budget=+e.target.value;render();root.querySelector('#budget')?.focus({preventScroll:true});}
+});
+document.addEventListener('input',e=>{if(e.target.id==='budget'){const t=document.querySelector('#budget-label');if(t)t.textContent=e.target.value+' effort units (release to compare)';}});
+document.addEventListener('submit',e=>{if(e.target.id==="trial-form"){e.preventDefault();return runTrials()}if(e.target.id==="save-form"){e.preventDefault();if(saveScenario(new FormData(e.target).get('name'))){dialog.close();render();}}});
+phone?.addEventListener?.('change',()=>{zoom=1;render()});
+window.addEventListener('hashchange',()=>setPage(location.hash.slice(1)));
+setPage(location.hash.slice(1));
+
+connect();
+</script></body></html>
